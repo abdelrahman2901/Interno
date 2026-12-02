@@ -24,6 +24,7 @@ export default function BannerAdd_UpdateModel({
   );
   const [colors, setColors] = useState<ColorResponse[]>([]);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const loadBanner = async () => {
     try {
@@ -66,6 +67,7 @@ export default function BannerAdd_UpdateModel({
       ? toFileParameter(selectedImage)
       : undefined;
     const save = async () => {
+      setIsSaving(true);
       try {
         const response = banner.bannerSlideID
           ? await Client.updateBanner(
@@ -96,6 +98,8 @@ export default function BannerAdd_UpdateModel({
         }
       } catch (err) {
         console.error(getApiErrorMessage(err));
+      } finally {
+        setIsSaving(false);
       }
     };
     save();
@@ -384,8 +388,9 @@ export default function BannerAdd_UpdateModel({
                 type="button"
                 className="btn-primary"
                 onClick={SaveChanges}
+                disabled={isSaving}
               >
-                Save Banner
+                {isSaving ? "Saving…" : "Save Banner"}
               </button>
             </div>
           </form>

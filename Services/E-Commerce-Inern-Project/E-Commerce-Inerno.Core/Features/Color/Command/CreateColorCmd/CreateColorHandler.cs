@@ -41,8 +41,8 @@ namespace E_Commerce_Inerno.Core.Features.Color.Command.CreateColorCmd
                 return Result<ColorResponse>.InternalError("Failed to create color.");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<Colors>(color);
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Create, nameof(Colors), null, JsonNewValues);
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(color);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Create, nameof(Colors), null, JsonNewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             //Inserting Data To Cahce

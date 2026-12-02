@@ -33,15 +33,15 @@ namespace E_Commerce_Inerno.Core.Features.CartItem.Commands.DeleteCartItemCmd
             {
                 return Result<bool>.NotFound("Item Wasnt Found");
             }
-            string JsonOldValues = JsonSerializer.Serialize<CartItemResponse>(_mapper.Map<CartItemResponse>(item));
+            var auditSnapshot = AuditMetadataBuilder.Capture(_mapper.Map<CartItemResponse>(item));
             item.IsDeleted = true;
             if (!await _cartItemRepository.SaveChanges())
             {
                 return Result<bool>.InternalError("Failed to Save Changes");
             }
-            string JsonNewValues = JsonSerializer.Serialize<CartItemResponse>(_mapper.Map<CartItemResponse>(item));
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, _mapper.Map<CartItemResponse>(item));
 
-            AuditRequest AuditRequest = new(item.Cart.UserID, ActionTypeEnum.Delete, nameof(CartItemResponse), JsonOldValues, JsonNewValues);
+            AuditRequest AuditRequest = new(item.Cart.UserID, ActionTypeEnum.Delete, nameof(CartItemResponse), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             return Result<bool>.Success(true);

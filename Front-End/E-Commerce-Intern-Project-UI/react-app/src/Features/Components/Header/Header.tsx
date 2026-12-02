@@ -1,7 +1,6 @@
 import "./Header.css";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Truck,
   RotateCcw,
@@ -16,39 +15,44 @@ import {
 } from "../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config, getBannerImageUrl } from "../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../Core/Shared/getApiErrorMessage";
-
-gsap.registerPlugin(ScrollTrigger);
+import { takePrefetchBanners } from "../../../lib/prefetch";
 
 export default function Header() {
   const [slide, setSlide] = useState<BannerSlideResponse>();
   const [slides, setSlides] = useState<BannerSlideResponse[]>([]);
-  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
+  const heroRef = useRef<HTMLDivElement | null>(null);
+  const heroImageRef = useRef<HTMLDivElement | null>(null);
+  const trustRef = useRef<HTMLDivElement | null>(null);
+  const hasAnimated = useRef(false);
+
+  const applySlides = (data: BannerSlideResponse[]) => {
+    setCurrentIndex(0);
+    setSlides(data);
+    setSlide(data[0]);
+  };
+
   const loadSlides = async () => {
+    const cached = takePrefetchBanners();
+    if (cached?.length) {
+      applySlides(cached);
+      return;
+    }
     try {
       const response = await Client.getAllBanners();
       if (response.data && response.isSuccess) {
-        setCurrentIndex(
-          response.data.findIndex(
-            (r) => r.bannerSlideID === response.data![0].bannerSlideID!,
-          ),
-        );
-        setSlides(response.data);
-        setSlide(response.data[0]);
+        applySlides(response.data);
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
     }
   };
-  const heroRef = useRef<HTMLDivElement | null>(null);
-  const heroImageRef = useRef<HTMLDivElement | null>(null);
-  const trustRef = useRef<HTMLDivElement | null>(null);
-  const hasAnimated = useRef(false);
+
   useEffect(() => {
-    if (slides.length === 0) {
-      loadSlides();
-    }
+    loadSlides();
   }, []);
+
   useEffect(() => {
     if (!heroRef.current || !slide || hasAnimated.current) return;
     hasAnimated.current = true;
@@ -64,16 +68,6 @@ export default function Header() {
           { opacity: 0, x: 28, scale: 1.04 },
           { opacity: 1, x: 0, scale: 1, duration: 0.85, ease: "power3.out" },
         );
-        gsap.to(heroImageRef.current, {
-          yPercent: 8,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroImageRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
       }
       if (trustRef.current) {
         gsap.fromTo(
@@ -93,28 +87,18 @@ export default function Header() {
     return () => ctx.revert();
   }, [!!slide]);
 
-  function imageSlide(Direction: string) {
-    console.log(slide);
-    console.log(slides);
-
-    const index = slides.findIndex(
-      (r) => r.bannerSlideID === slide?.bannerSlideID,
-    );
-
-    switch (Direction) {
-      case "Right": {
-        setSlide(slides[(index + 1 + slides.length) % slides.length]);
-        setCurrentIndex((index + 1 + slides.length) % slides.length);
-
-        break;
-      }
-      case "Left": {
-        setSlide(slides[(index - 1 + slides.length) % slides.length]);
-        setCurrentIndex((index - 1 + slides.length) % slides.length);
-        break;
-      }
-    }
+  function goToSlide(index: number) {
+    if (!slides.length) return;
+    const next = ((index % slides.length) + slides.length) % slides.length;
+    setCurrentIndex(next);
+    setSlide(slides[next]);
   }
+
+  function imageSlide(direction: "Left" | "Right") {
+    const delta = direction === "Right" ? 1 : -1;
+    goToSlide(currentIndex + delta);
+  }
+
   return (
     <>
       <div className="announcement-bar">
@@ -148,29 +132,43 @@ export default function Header() {
               </button>
               <button className="btn-outline">View All</button>
             </div>
-            <div className="slide-dots">
-              {slides.map((slide, index) => (
+            <div className="slide-dots" role="tablist" aria-label="Hero slides">
+              {slides.map((item, index) => (
                 <button
-                  key={index}
-                  className={`dot  ${currentIndex === index ? "active" : " "}`}
-                ></button>
+                  key={item.bannerSlideID ?? index}
+                  type="button"
+                  role="tab"
+                  aria-selected={currentIndex === index}
+                  aria-label={`Go to slide ${index + 1}`}
+                  className={`dot ${currentIndex === index ? "active" : ""}`}
+                  onClick={() => goToSlide(index)}
+                />
               ))}
             </div>
           </div>
           <div className="hero-image" ref={heroImageRef}>
-            <img src={getBannerImageUrl(slide?.bannerSlideID ?? slide?.imageUrl)} />
-            <button
-              className="slide-btn prev"
-              onClick={() => imageSlide("Left")}
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              className="slide-btn next"
-              onClick={() => imageSlide("Right")}
-            >
-              <ChevronRight size={18} />
-            </button>
+            <div className="hero-image-frame">
+              <button
+                type="button"
+                className="slide-btn prev"
+                aria-label="Previous slide"
+                onClick={() => imageSlide("Left")}
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <img
+                src={getBannerImageUrl(slide?.bannerSlideID ?? slide?.imageUrl)}
+                alt=""
+              />
+              <button
+                type="button"
+                className="slide-btn next"
+                aria-label="Next slide"
+                onClick={() => imageSlide("Right")}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </div>
         </div>
       </section>

@@ -36,7 +36,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.UserResetPassword
             {
                 return Result<bool>.NotFound("User not found");
             }
-            string jsonOldValues = JsonSerializer.Serialize<ApplicationUser>(User);
+            var auditSnapshot = AuditMetadataBuilder.Capture(User);
             User.Password = request.NewPassword;
 
             if (!await _AuthRepo.SaveChanges())
@@ -44,9 +44,9 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.UserResetPassword
                 return Result<bool>.BadRequest("Failed to change password");
             }
 
-            string jsonNewValues = JsonSerializer.Serialize<ApplicationUser>(User);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, User);
 
-            AuditRequest Request = new(User.UserID, ActionTypeEnum.ResetPassword, nameof(ApplicationUser), jsonOldValues, jsonNewValues);
+            AuditRequest Request = new(User.UserID, ActionTypeEnum.ResetPassword, nameof(ApplicationUser), auditMetadata.OldValues, auditMetadata.NewValues);
 
             await _policy.ExecuteAsync(async () =>
             {

@@ -1,15 +1,14 @@
 using AutoMapper;
 using E_Commerce_Inerno.Core.Communication;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.RepositoryContracts.ICategoryRepo;
-using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.DTO.CategoryDTO;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
 using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 
 namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryCommad
 {
@@ -19,17 +18,15 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryComm
         private readonly IMapper _Mapper;
         private readonly CategoryImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IUserRepository _UserRepo;
         private readonly IDistributedCache _cache;
 
-        public CreateCategoryCmdHandler(ICategoryRepository catRepo, IDistributedCache cache, IUserRepository UserRepo, IInternoEventPublisher Publisher, CategoryImageStorage imageStorage, IMapper mapper)
+        public CreateCategoryCmdHandler(ICategoryRepository catRepo, IDistributedCache cache, IInternoEventPublisher Publisher, CategoryImageStorage imageStorage, IMapper mapper)
         {
             _CatRepo = catRepo;
             _Mapper = mapper;
             _imageStorage = imageStorage;
             _Publisher = Publisher;
             _cache = cache;
-            _UserRepo = UserRepo;
         }
 
         public async Task<Result<CategoryResponse>> Handle(CategoryRequest request, CancellationToken cancellationToken)
@@ -60,13 +57,15 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryComm
             {
                 return Result<CategoryResponse>.InternalError("Failed To Save Changes");
             }
-            string JsonNewValues = JsonSerializer.Serialize<Category>(NewCat);
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Create, nameof(Category), null, JsonNewValues);
-            await _Publisher.PublishAuditAsync(AuditRequest);
+
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(NewCat);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Create, nameof(Category), null, JsonNewValues);
+            var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
 
             // Cache the newly created category
             string CatKey = "Categories";
-            await _cache.RemoveAsync(CatKey);
+            var cacheTask = _cache.RemoveAsync(CatKey);
+            Task.WaitAll(auditTask, cacheTask);
 
             return Result<CategoryResponse>.Success(_Mapper.Map<CategoryResponse>(NewCat));
         }

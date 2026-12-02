@@ -42,7 +42,7 @@ namespace E_Commerce_Inerno.Core.Features.Addresses.Commands.CreateAddressCmd
 
             }
 
-            string json = JsonSerializer.Serialize<Address>(Address);
+            string json = AuditMetadataBuilder.BuildCreate(Address);
             AuditRequest auditRequest = new(request.UserID ?? Guid.Empty, ActionTypeEnum.Create, nameof(Address), null, json);
             await _Publisher.PublishAuditAsync(auditRequest);
 

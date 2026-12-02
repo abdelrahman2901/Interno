@@ -10,6 +10,7 @@ import {
 import { API, config } from "../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../Core/Shared/getApiErrorMessage";
 import { getCategoryImage } from "../../../Core/Shared/getCategoryImage";
+import { getPrefetchCache } from "../../../lib/prefetch";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,11 +20,16 @@ export default function CategorySection() {
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   useEffect(() => {
     const loadCats = async () => {
+      const cached = getPrefetchCache().categories;
+      if (cached?.length) {
+        SetCategories(cached);
+        return;
+      }
       try {
         const response = await Client.getCategoriesWithSubCat();
 
         if (response.statusCode! > 200) {
-          console.log(getApiErrorMessage(response));
+          console.log(getApiErrorMessage(response, { notify: false }));
         }
         if (response.data) {
           SetCategories(response.data!);

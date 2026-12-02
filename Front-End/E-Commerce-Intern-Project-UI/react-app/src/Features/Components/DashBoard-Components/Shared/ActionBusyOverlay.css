@@ -1,0 +1,45 @@
+.action-busy-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(250, 249, 247, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.action-busy-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #fff;
+  border: 1px solid #e8ddd4;
+  color: #2c2c2c;
+  font-family: "Lato", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 12px 32px rgba(44, 44, 44, 0.12);
+}
+
+.action-busy-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e8ddd4;
+  border-top-color: #8b6f5e;
+  border-radius: 50%;
+  animation: action-busy-spin 0.7s linear infinite;
+}
+
+@keyframes action-busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dashboard-busy-host {
+  position: relative;
+  min-height: 120px;
+}

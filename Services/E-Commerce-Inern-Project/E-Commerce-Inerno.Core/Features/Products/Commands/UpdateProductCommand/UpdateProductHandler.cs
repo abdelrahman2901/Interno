@@ -1,20 +1,18 @@
 using AutoMapper;
+using E_Commerce_Inerno.Core.Communication;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Domain.RepositoryContracts.ITransectionRepo;
 using E_Commerce_Inerno.Core.Policies;
-using E_Commerce_Inerno.Core.Communication;
-
 using E_Commerce_Inerno.Core.RepositoryContracts.ICategoryRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IColorRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IProductRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
-using E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
 using Polly;
 using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 
 namespace E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand
 {
@@ -53,7 +51,7 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand
             }
             try
             {
-                
+
                 Product? existing = await _productRepo.GetProductByID(request.ProductID, true);
                 if (!await _CategoryRepo.IsCategoryExistsByID(request.CategoryID))
                 {
@@ -63,7 +61,7 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand
                 {
                     return Result<bool>.NotFound("Product Doesnt Exists");
                 }
-                if(request.ColorID == null)
+                if (request.ColorID == null)
                 {
                     Colors color = new Colors()
                     {
@@ -110,12 +108,9 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand
                 }
 
                 string JsonNewValues = GetProductJson(existing);
-                AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Update, nameof(Product), JsonOldValues, JsonNewValues);
+                AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Update, nameof(Product), JsonOldValues, JsonNewValues);
 
-                await _policy.ExecuteAsync(async () =>
-                {
-                    await _Publisher.PublishAuditAsync(AuditRequest);
-                });
+                await _Publisher.PublishAuditAsync(AuditRequest);
 
                 await transection.CommitAsync();
                 return Result<bool>.Success(true);

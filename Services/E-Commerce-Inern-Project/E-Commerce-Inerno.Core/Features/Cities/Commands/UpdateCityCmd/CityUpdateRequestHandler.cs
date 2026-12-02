@@ -39,7 +39,7 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Commands.UpdateCityCmd
                 return Result<bool>.NotFound("City with the given id does not exist.");
             }
 
-            string JsonOldValues = JsonSerializer.Serialize<City>(city);
+            var auditSnapshot = AuditMetadataBuilder.Capture(city);
 
             _mapper.Map(request, city);
             if (!await _cityRepository.SaveChanges())
@@ -47,8 +47,8 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Commands.UpdateCityCmd
                 return Result<bool>.InternalError("Failed to update city.");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<City>(city);
-            AuditRequest AuditRequest = new(await GetAdminID(), ActionTypeEnum.Update, nameof(City), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, city);
+            AuditRequest AuditRequest = new(await GetAdminID(), ActionTypeEnum.Update, nameof(City), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             string CityKey = $"City:{city.CityID}";

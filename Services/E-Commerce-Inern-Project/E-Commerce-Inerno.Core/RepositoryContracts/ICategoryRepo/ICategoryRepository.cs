@@ -9,6 +9,7 @@ namespace E_Commerce_Inerno.Core.RepositoryContracts.ICategoryRepo
         public Task<IEnumerable<Category>> GetCategoriesWithSubCat();
         public Task<Category?> GetCategoryById(Guid? CategoryID);
         public Task<Category?> GetCategoryByIdIncludingSubCat(Guid? CatID);
+        public Task<bool> SoftDeleteCategoryHierarchy(Guid categoryId,CancellationToken cancellationToken);
         public Task<bool> AddCategory(Category category);
         public Task<bool> SaveChanges();
         public Task<bool> IsCategoryExistsByName(string CategoryName);

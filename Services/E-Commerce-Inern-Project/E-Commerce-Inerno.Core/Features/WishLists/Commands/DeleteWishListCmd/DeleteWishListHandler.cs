@@ -29,7 +29,7 @@ namespace E_Commerce_Inerno.Core.Features.WishLists.Commands.DeleteWishListCmd
             {
                 return Result<bool>.NotFound("WishList Wasnt Found");
             }
-            string JsonOldValues = JsonSerializer.Serialize<WishList>(result);
+            var auditSnapshot = AuditMetadataBuilder.Capture(result);
 
             result.IsDeleted = true;
 
@@ -38,8 +38,8 @@ namespace E_Commerce_Inerno.Core.Features.WishLists.Commands.DeleteWishListCmd
                 return Result<bool>.InternalError("Failed To SaveCHanges");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<WishList>(result);
-            AuditRequest AuditRequest = new(result.UserID, ActionTypeEnum.Delete, nameof(WishList), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, result);
+            AuditRequest AuditRequest = new(result.UserID, ActionTypeEnum.Delete, nameof(WishList), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             return Result<bool>.Success(true);

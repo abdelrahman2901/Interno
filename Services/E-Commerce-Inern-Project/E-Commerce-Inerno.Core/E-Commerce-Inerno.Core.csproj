@@ -34,4 +34,8 @@
     <ProjectReference Include="..\E-Commerce-Interno.Domain\E-Commerce-Interno.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\Admin\Cmmands\" />
+  </ItemGroup>
+
 </Project>

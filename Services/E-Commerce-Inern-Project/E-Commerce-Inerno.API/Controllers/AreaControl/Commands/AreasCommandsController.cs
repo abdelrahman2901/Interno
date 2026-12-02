@@ -6,6 +6,7 @@ using E_Commerce_Interno.Domain.DTO.AreaDTO;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace E_Commerce_Inerno.API.Controllers.AreaControl.Commands
 {
@@ -24,6 +25,8 @@ namespace E_Commerce_Inerno.API.Controllers.AreaControl.Commands
         [Authorize(Roles = "Admin")]
         public async Task<Result<bool>> PutArea(AreaUpdateRequest areaRequest)
         {
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            areaRequest = areaRequest with { ActorID = UserID };
             return await _MediatR.Send(areaRequest);
         }
 
@@ -31,6 +34,8 @@ namespace E_Commerce_Inerno.API.Controllers.AreaControl.Commands
         [Authorize(Roles = "Admin")]
         public async Task<Result<AreaResponse>> PostArea(AreaRequest areaRequest)
         {
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            areaRequest = areaRequest with { ActorID = UserID };
             return await _MediatR.Send(areaRequest);
         }
 
@@ -38,7 +43,8 @@ namespace E_Commerce_Inerno.API.Controllers.AreaControl.Commands
         [Authorize(Roles = "Admin")]
         public async Task<Result<bool>> DeleteArea(Guid id)
         {
-            return await _MediatR.Send(new DeleteAreaCmd(id));
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            return await _MediatR.Send(new DeleteAreaCmd(UserID, id));
         }
     }
 }

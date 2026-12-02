@@ -4,7 +4,9 @@ using E_Commerce_Inerno.Core.Features.Orders.Command.UpdateOrderStatusCmd;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.DTO.OrderDTO;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace E_Commerce_Inerno.API.Controllers.OrderControl.Commands
 {
@@ -26,8 +28,11 @@ namespace E_Commerce_Inerno.API.Controllers.OrderControl.Commands
         }
 
         [HttpPut("UpdateOrderStatus")]
+        [Authorize(Roles = "Admin")]
         public async Task<Result<bool>> UpdateOrderStatus(UpdateOrderStatusRequest request)
         {
+            Guid actorID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            request = request with { ActorID = actorID };
             return await _mediator.Send(request);
         }
 

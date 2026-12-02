@@ -20,6 +20,7 @@ export default function AddCategoryModel({
   const [category, setCategory] = useState<CategoryResponse | undefined>(
     undefined,
   );
+  const [isSaving, setIsSaving] = useState(false);
 
   const loadCategory = async () => {
     try {
@@ -71,6 +72,7 @@ export default function AddCategoryModel({
       form.get("ParentID") !== "" ? (form.get("ParentID") as string) : undefined;
 
     const saveCategory = async () => {
+      setIsSaving(true);
       try {
         const response =
           category?.categoryID !== ""
@@ -89,6 +91,8 @@ export default function AddCategoryModel({
         onAddnewCategory();
       } catch (err) {
         console.error(getApiErrorMessage(err));
+      } finally {
+        setIsSaving(false);
       }
     };
     saveCategory();
@@ -145,11 +149,16 @@ export default function AddCategoryModel({
               />
             </div>
             <div className="Custom-form-actions">
-              <button type="button" className="btn-secondary" onClick={onClose}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={onClose}
+                disabled={isSaving}
+              >
                 Cancel
               </button>
-              <button type="submit" className="btn-primary">
-                Save Category
+              <button type="submit" className="btn-primary" disabled={isSaving}>
+                {isSaving ? "Saving…" : "Save Category"}
               </button>
             </div>
           </form>

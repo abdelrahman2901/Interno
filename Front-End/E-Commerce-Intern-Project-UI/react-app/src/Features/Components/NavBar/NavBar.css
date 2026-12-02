@@ -7,14 +7,14 @@
 }
 
 .nav-container {
-  max-width: 1200px;
+  /* max-width: 1200px; */
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 52px;
-  gap: 10rem;
+  gap: 21rem;
 }
 
 .hamburger {
@@ -128,7 +128,13 @@
   transition:
     opacity 0.2s ease,
     visibility 0.2s ease;
+
+  width: 9.8rem;
 }
+.Nav-dropdown-menu .bg-none:hover {
+  background: none !important;
+}
+
 /* 
 .dropdown-menu:hover {
   opacity: 1;

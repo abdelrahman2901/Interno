@@ -7,10 +7,27 @@ export default function AdminAuthGuard({
 }: {
   children: JSX.Element;
 }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+
+  // Wait for token → user load so a hard refresh does not bounce to Home
+  if (loading) {
+    return (
+      <div
+        style={{
+          minHeight: "40vh",
+          display: "grid",
+          placeItems: "center",
+          fontFamily: "Lato, sans-serif",
+          color: "#5a5a5a",
+        }}
+      >
+        Checking admin access…
+      </div>
+    );
+  }
 
   if (!user?.roles?.includes(RolesEnum.Admin)) {
-    return <Navigate to={"/Home"} />;
+    return <Navigate to={"/Home"} replace />;
   }
   return children;
 }

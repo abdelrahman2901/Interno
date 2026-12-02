@@ -17,6 +17,7 @@ export default function Add_UpdateCouponModel({
   const [coupon, setCoupon] = useState<OrderCouponResponse>(
     new OrderCouponResponse(),
   );
+  const [isSaving, setIsSaving] = useState(false);
   const loadCouponDetails = async () => {
     try {
       const list = await Client.orderCouponGET();
@@ -41,10 +42,9 @@ export default function Add_UpdateCouponModel({
 
   async function onSaveCoupon(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    console.log(coupon);
-    if (CouponIDProps) {
-      //update
-      try {
+    setIsSaving(true);
+    try {
+      if (CouponIDProps) {
         const response = await Client.updateCoupon(
           new UpdateCouponRequest({
             orderCouponID: coupon.orderCouponID,
@@ -59,11 +59,7 @@ export default function Add_UpdateCouponModel({
           onClose();
           onReloadCoupons();
         }
-      } catch (err) {
-        console.error(getApiErrorMessage(err));
-      }
-    } else {
-      try {
+      } else {
         const response = await Client.orderCouponPOST(
           new CreateCouponRequest({
             discount: coupon.discount,
@@ -76,9 +72,11 @@ export default function Add_UpdateCouponModel({
           onClose();
           onReloadCoupons();
         }
-      } catch (err) {
-        console.error(getApiErrorMessage(err));
       }
+    } catch (err) {
+      console.error(getApiErrorMessage(err));
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -194,8 +192,8 @@ export default function Add_UpdateCouponModel({
               <button type="button" className="btn-secondary" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn-primary">
-                Save Coupon
+              <button type="submit" className="btn-primary" disabled={isSaving}>
+                {isSaving ? "Saving…" : "Save Coupon"}
               </button>
             </div>
           </form>

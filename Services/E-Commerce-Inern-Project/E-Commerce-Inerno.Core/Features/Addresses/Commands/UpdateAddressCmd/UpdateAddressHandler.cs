@@ -39,7 +39,7 @@ namespace E_Commerce_Inerno.Core.Features.Addresses.Commands.UpdateAddressCmd
                 }
             }
 
-            string jsonOldValue = JsonSerializer.Serialize<Address>(result);
+            var auditSnapshot = AuditMetadataBuilder.Capture(result);
             _mapper.Map(request, result);
 
 
@@ -49,8 +49,8 @@ namespace E_Commerce_Inerno.Core.Features.Addresses.Commands.UpdateAddressCmd
 
             }
 
-            string jsonNewValue = JsonSerializer.Serialize<Address>(result);
-            AuditRequest auditRequest = new(result.UserID, ActionTypeEnum.Update, nameof(Address), jsonOldValue, jsonNewValue);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, result);
+            AuditRequest auditRequest = new(result.UserID, ActionTypeEnum.Update, nameof(Address), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(auditRequest);
 
 

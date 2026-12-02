@@ -295,6 +295,57 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @return OK
+     */
+    getOverView( cancelToken?: CancelToken): Promise<AdminOverviewResponseResult> {
+        let url_ = this.baseUrl + "/Admin/GetOverView";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "GET",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            cancelToken
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processGetOverView(_response);
+        });
+    }
+
+    protected processGetOverView(response: AxiosResponse): Promise<AdminOverviewResponseResult> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = AdminOverviewResponseResult.fromJS(resultData200);
+            return Promise.resolve<AdminOverviewResponseResult>(result200);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<AdminOverviewResponseResult>(null as any);
+    }
+
+    /**
      * @param body (optional) 
      * @return OK
      */
@@ -5192,6 +5243,102 @@ export interface IAddressResponseResult {
     isSuccess?: boolean;
     errorMessage?: string | undefined;
     data?: AddressResponse;
+    statusCode?: number;
+}
+
+export class AdminOverviewResponse implements IAdminOverviewResponse {
+    totalUsers?: number;
+    totalOrders?: number;
+    totalRevenue?: number;
+    totalProducts?: number;
+
+    constructor(data?: IAdminOverviewResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.totalUsers = _data["totalUsers"];
+            this.totalOrders = _data["totalOrders"];
+            this.totalRevenue = _data["totalRevenue"];
+            this.totalProducts = _data["totalProducts"];
+        }
+    }
+
+    static fromJS(data: any): AdminOverviewResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new AdminOverviewResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["totalUsers"] = this.totalUsers;
+        data["totalOrders"] = this.totalOrders;
+        data["totalRevenue"] = this.totalRevenue;
+        data["totalProducts"] = this.totalProducts;
+        return data;
+    }
+}
+
+export interface IAdminOverviewResponse {
+    totalUsers?: number;
+    totalOrders?: number;
+    totalRevenue?: number;
+    totalProducts?: number;
+}
+
+export class AdminOverviewResponseResult implements IAdminOverviewResponseResult {
+    isSuccess?: boolean;
+    errorMessage?: string | undefined;
+    data?: AdminOverviewResponse;
+    statusCode?: number;
+
+    constructor(data?: IAdminOverviewResponseResult) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.isSuccess = _data["isSuccess"];
+            this.errorMessage = _data["errorMessage"];
+            this.data = _data["data"] ? AdminOverviewResponse.fromJS(_data["data"]) : undefined as any;
+            this.statusCode = _data["statusCode"];
+        }
+    }
+
+    static fromJS(data: any): AdminOverviewResponseResult {
+        data = typeof data === 'object' ? data : {};
+        let result = new AdminOverviewResponseResult();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["isSuccess"] = this.isSuccess;
+        data["errorMessage"] = this.errorMessage;
+        data["data"] = this.data ? this.data.toJSON() : undefined as any;
+        data["statusCode"] = this.statusCode;
+        return data;
+    }
+}
+
+export interface IAdminOverviewResponseResult {
+    isSuccess?: boolean;
+    errorMessage?: string | undefined;
+    data?: AdminOverviewResponse;
     statusCode?: number;
 }
 

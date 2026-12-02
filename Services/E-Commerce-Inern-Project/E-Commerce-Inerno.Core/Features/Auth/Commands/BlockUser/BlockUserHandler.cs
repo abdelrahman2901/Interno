@@ -36,7 +36,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.BlockUser
             {
                 return Result<bool>.NotFound("User not found");
             }
-            string JsonOldValues = JsonSerializer.Serialize<ApplicationUser>(User);
+            var auditSnapshot = AuditMetadataBuilder.Capture(User);
             User.IsBlocked = true;
 
             if (!await _AuthRepo.SaveChanges())
@@ -44,8 +44,8 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.BlockUser
                 Result<bool>.InternalError("Failed to Block user");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<ApplicationUser>(User);
-            AuditRequest Request = new(User.UserID, ActionTypeEnum.Blocked, nameof(ApplicationUser), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, User);
+            AuditRequest Request = new(User.UserID, ActionTypeEnum.Blocked, nameof(ApplicationUser), auditMetadata.OldValues, auditMetadata.NewValues);
 
             await _policy.ExecuteAsync(async () =>
             {

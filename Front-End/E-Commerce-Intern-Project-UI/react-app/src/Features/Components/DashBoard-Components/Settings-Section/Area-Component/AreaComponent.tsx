@@ -4,6 +4,7 @@ import { API, config } from "../../../../../Core/Shared/API-URL";
 import Add_UpdateAreaModel from "./Models/Add_UpdateAreaModel";
 import DeleteAreaModel from "./Models/DeleteAreaModel";
 import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
 type props = {
   areasProps: AreaResponse[];
   cities: CityResponse[];
@@ -24,8 +25,10 @@ export default function AreaComponent({
   const [selectedShingCostID, setSelectedShingCostID] = useState<string | null>(
     null,
   );
+  const [isBusy, setIsBusy] = useState(false);
   
   const loadAreas = async () => {
+    setIsBusy(true);
     try {
       const response = await Client.getAllAreas();
       if (response.isSuccess) {
@@ -33,6 +36,8 @@ export default function AreaComponent({
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
   useEffect(() => {
@@ -44,13 +49,16 @@ export default function AreaComponent({
     }
   }, [areasProps]);
   const deleteArea_fn = async () => {
+    setIsBusy(true);
     try {
       const response = await Client.deleteArea(selectedAreaID!);
       if (response.isSuccess) {
-        loadAreas();
+        await loadAreas();
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
 
@@ -108,10 +116,15 @@ export default function AreaComponent({
   }
   return (
     <>
-      <main className="main-content">
+      <main className="main-content dashboard-busy-host">
+        <ActionBusyOverlay show={isBusy} label="Processing…" />
         <header className="top-header">
           <h2>Areas Management</h2>
-          <button className="btn-primary" onClick={toggleModel}>
+          <button
+            className="btn-primary"
+            onClick={toggleModel}
+            disabled={isBusy}
+          >
             + Add New Area
           </button>
         </header>

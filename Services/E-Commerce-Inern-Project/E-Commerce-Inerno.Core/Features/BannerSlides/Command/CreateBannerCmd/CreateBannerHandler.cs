@@ -95,8 +95,8 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.CreateBannerCmd
                     return Result<bool>.InternalError("Failed To SaveChanges");
                 }
 
-                string JsonNewValues = JsonSerializer.Serialize<BannerSlide>(Banner);
-                AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Delete, nameof(BannerSlide), null, JsonNewValues);
+                string JsonNewValues = AuditMetadataBuilder.BuildCreate(Banner);
+                AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(BannerSlide), null, JsonNewValues);
                 await _Publisher.PublishAuditAsync(AuditRequest);
 
                 await transection.CommitAsync();

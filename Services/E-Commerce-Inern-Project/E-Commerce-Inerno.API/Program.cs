@@ -19,10 +19,13 @@ using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 var runningInDocker =
     Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true";
+
 builder.Services.AddControllers().AddJsonOptions(cfg =>
 {
     cfg.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    cfg.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 });
+
 Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
 Console.WriteLine($"RunningInDocker: {runningInDocker}");
 

@@ -4,6 +4,7 @@ import { entityNames } from "./Arrays/EntityNamesArr";
 import { AuditMicroserviceClient, AuditResponse } from "../../../../Core/API/Audit-Microservice-Client/Audit-Microservice-Client";
 import { API, config } from "../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../Shared/ActionBusyOverlay";
 
 export default function AuditSection() {
   const [_audits, setPrivAudits] = useState<AuditResponse[]>([]);
@@ -12,21 +13,23 @@ export default function AuditSection() {
   const [toDate, setToDate] = useState<string>("");
   const [currentActionType, setCurrentActionType] = useState<string>("All");
   const [currentEntityName, setCurrentEntityName] = useState<string>("All");
+  const [isBusy, setIsBusy] = useState(false);
   useEffect(() => {
     loadAudits();
   }, []);
  const Client = new AuditMicroserviceClient(config.gatewayUrl, API);
   const loadAudits = async () => {
+    setIsBusy(true);
     try {
       const response = await Client.getAllAudit();
       if (response.isSuccess && response.data) {
         setAudits(response.data);
         setPrivAudits(response.data);
-        // setEntityNames([...new Set(response.data.map((r) => r.entityName))]);
-        // setActionTypes([...new Set(response.data.map((r) => r.actionType))]);
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
 
@@ -97,7 +100,8 @@ export default function AuditSection() {
   }
   return (
     <>
-      <main className="main-content">
+      <main className="main-content dashboard-busy-host">
+        <ActionBusyOverlay show={isBusy} label="Loading audit logs…" />
         <header className="top-header">
           <h2>Audit Logs</h2>
           <div className="header-actions">

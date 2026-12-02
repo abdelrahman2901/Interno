@@ -4,6 +4,7 @@ import { API, config, getBannerImageUrl } from "../../../../Core/Shared/API-URL"
 import BannerDeleteModel from "./Models/BannerDeleteModel";
 import BannerAdd_UpdateModel from "./Models/BannerAdd_UpdateModel";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../Shared/ActionBusyOverlay";
 import "./BannerSection.css";
 
 type filterTypes = "all" | "active" | "inActive";
@@ -15,8 +16,12 @@ export default function BannerSection() {
   const [isOpenModel, setIsOpenModel] = useState<boolean>(false);
   const [isDeletingBanner, setIsDeletingBanner] = useState<boolean>(false);
   const [currentTab, setCurrentTab] = useState<filterTypes>("all");
+  const [isBusy, setIsBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState("Processing…");
 
   const loadBanners = async () => {
+    setBusyLabel("Loading banners…");
+    setIsBusy(true);
     try {
       const response = await Client.getAllBanners();
       if (response.isSuccess && response.data) {
@@ -25,16 +30,22 @@ export default function BannerSection() {
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
   const deleteBanner = async () => {
+    setBusyLabel("Deleting banner…");
+    setIsBusy(true);
     try {
       const response = await Client.deleteBanner(selectedBannerID!);
       if (response.data && response.isSuccess) {
-        loadBanners();
+        await loadBanners();
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
   useEffect(() => {
@@ -72,21 +83,30 @@ export default function BannerSection() {
     setIsOpenModel(true);
   }
   async function toggleBannerStatus(bannerID: string) {
+    setBusyLabel("Updating banner…");
+    setIsBusy(true);
     try {
       const response = await Client.toggleBannerActiviation(bannerID);
       if (response.isSuccess) {
-        loadBanners();
+        await loadBanners();
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   }
   return (
     <>
-      <main className="main-content">
+      <main className="main-content dashboard-busy-host">
+        <ActionBusyOverlay show={isBusy} label={busyLabel} />
         <header className="top-header">
           <h2>Banners Management</h2>
-          <button className="btn-primary" onClick={() => popUpModal(null)}>
+          <button
+            className="btn-primary"
+            onClick={() => popUpModal(null)}
+            disabled={isBusy}
+          >
             + Add New Banner
           </button>
         </header>

@@ -32,16 +32,16 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.ToggleBannerActiv
             {
                 return Result<bool>.NotFound("Banner Wasnt Found");
             }
-            string JsonOldValues = JsonSerializer.Serialize<BannerSlide>(existing);
+            var auditSnapshot = AuditMetadataBuilder.Capture(existing);
             existing.IsActive = !existing.IsActive;
             if (!await _bannerRepository.SaveChanges())
             {
                 return Result<bool>.InternalError("Failed To SaveChanges");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<BannerSlide>(existing);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, existing);
 
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Update, nameof(BannerSlide), JsonOldValues, JsonNewValues);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Update, nameof(BannerSlide), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             return Result<bool>.Success(true);

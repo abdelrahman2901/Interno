@@ -1,19 +1,15 @@
 using AutoMapper;
-using E_Commerce_Inerno.Core.Domain.RepositoryContracts.ITransectionRepo;
-using E_Commerce_Inerno.Core.Policies;
 using E_Commerce_Inerno.Core.Communication;
-
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
+using E_Commerce_Inerno.Core.Domain.RepositoryContracts.ITransectionRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.ICategoryRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IColorRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IProductRepo;
-using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
-using Polly;
 using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 
 namespace E_Commerce_Inerno.Core.Features.Products.Commands.CreateProductCommand
 {
@@ -21,26 +17,21 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.CreateProductCommand
     {
         private readonly IProductRepository _productRepo;
         private readonly ICategoryRepository _CategoryRepo;
-        private readonly IUserRepository _UserRepo;
         private readonly IColorRepository _ColorRepo;
         private readonly IMapper _Mapper;
         private readonly ProductImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IAsyncPolicy _policy;
         private readonly ITransectionRepository _Transection;
-        private readonly string AuditKey = "Interno.Audit";
 
-        public CreateProductHandler(IProductRepository productRepo, IColorRepository ColorRepo, ITransectionRepository Transection, IPollyPolicy AsyncPolicy, IUserRepository UserRepo, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, ProductImageStorage imageStorage, IMapper mapper)
+        public CreateProductHandler(IProductRepository productRepo, IColorRepository ColorRepo, ITransectionRepository Transection, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, ProductImageStorage imageStorage, IMapper mapper)
         {
             _productRepo = productRepo;
             _CategoryRepo = CategoryRepo;
-            _UserRepo = UserRepo;
             _ColorRepo = ColorRepo;
             _Publisher = Publisher;
             _Mapper = mapper;
             _imageStorage = imageStorage;
             _Transection = Transection;
-            _policy = AsyncPolicy.GetPolicy();
         }
 
         public async Task<Result<bool>> Handle(ProductRequest request, CancellationToken cancellationToken)
@@ -99,12 +90,9 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.CreateProductCommand
                 }
 
                 string JsonNewValues = GetProductJson(newProduct);
-                AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Create, nameof(Product), null, JsonNewValues);
+                AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Create, nameof(Product), null, JsonNewValues);
 
-                await _policy.ExecuteAsync(async () =>
-                {
-                    await _Publisher.PublishAuditAsync(AuditRequest);
-                });
+                await _Publisher.PublishAuditAsync(AuditRequest);
 
                 await transection.CommitAsync();
                 return Result<bool>.Success(true);

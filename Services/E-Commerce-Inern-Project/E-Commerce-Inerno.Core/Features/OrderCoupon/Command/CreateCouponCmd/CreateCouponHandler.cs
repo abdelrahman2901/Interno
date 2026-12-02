@@ -41,8 +41,8 @@ namespace E_Commerce_Inerno.Core.Features.OrderCoupon.Command.CreateCouponCmd
                 return Result<bool>.InternalError("Failed To SaevChanges");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<OrderCoupons>(newCoupon);
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Create, nameof(OrderCoupons), null, JsonNewValues);
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(newCoupon);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Create, nameof(OrderCoupons), null, JsonNewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             return Result<bool>.Success(newCoupon != null);

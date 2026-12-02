@@ -8,6 +8,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using System.Text.Json.Serialization;
 
 namespace E_Commerce_Inerno.Core.Features.Categories.Commands.DeleteCategoryCommand
 {
@@ -16,16 +17,17 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.DeleteCategoryComm
         private readonly ICategoryRepository _CatRepo;
         private readonly CategoryImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IUserRepository _UserRepo;
         private readonly IDistributedCache _cache;
-
-        public DeleteCategoryHandler(ICategoryRepository catRepo, IDistributedCache cache, IUserRepository UserRepo, IInternoEventPublisher Publisher, CategoryImageStorage imageStorage)
+        private readonly JsonSerializerOptions options = new JsonSerializerOptions
+        {
+           ReferenceHandler = ReferenceHandler.IgnoreCycles
+        };
+        public DeleteCategoryHandler(ICategoryRepository catRepo, IDistributedCache cache, IInternoEventPublisher Publisher, CategoryImageStorage imageStorage)
         {
             _CatRepo = catRepo;
             _imageStorage = imageStorage;
             _Publisher = Publisher;
             _cache = cache;
-            _UserRepo = UserRepo;
         }
 
         public async Task<Result<bool>> Handle(DeleteCategoryCmd request, CancellationToken cancellationToken)
@@ -34,37 +36,32 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.DeleteCategoryComm
 
             if (Cat == null)
             {
-                return Result<bool>.NotFound("Category Deosnt Exists");
+                return Result<bool>.NotFound("Category Doesnt Exists");
             }
 
-            string JsonOldValues = JsonSerializer.Serialize<Category>(Cat);
+            var auditSnapshot = AuditMetadataBuilder.Capture(Cat);
             Cat.IsDeleted = true;
+            Cat.SubCategories.ToList().ForEach(subcat => subcat.IsDeleted = true);
 
-            if (Cat.SubCategories.Any())
-            {
-                foreach (var subcat in Cat.SubCategories)
-                {
-                    subcat.IsDeleted = true;
-                }
-            }
-
-            bool result = await _CatRepo.SaveChanges();
+            bool result = await _CatRepo.SoftDeleteCategoryHierarchy(request.CatID, cancellationToken);
             if (!result)
             {
                 return Result<bool>.InternalError("Failed To Save Changes");
             }
+
             if (!string.IsNullOrEmpty(Cat.CategoryImageUrl))
                 if (!_imageStorage.DeleteImage(Cat.CategoryImageUrl))
                 {
-                    return Result<bool>.NotFound("Failed To Delte  Category Image");
+                    return Result<bool>.NotFound("Failed To Delete  Category Image");
                 }
 
-            string JsonNewValues = JsonSerializer.Serialize<Category>(Cat);
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Delete, nameof(Category), JsonOldValues, JsonNewValues);
-            await _Publisher.PublishAuditAsync(AuditRequest);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, Cat);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(Category), auditMetadata.OldValues, auditMetadata.NewValues);
+            var publishTask= _Publisher.PublishAuditAsync(AuditRequest);
 
             string CatKey = $"Category:{Cat.CategoryID}";
-            await _cache.RemoveAsync(CatKey);
+            var cahceTask = _cache.RemoveAsync(CatKey);
+            Task.WaitAll(publishTask, cahceTask);
 
             return Result<bool>.Success(result);
         }

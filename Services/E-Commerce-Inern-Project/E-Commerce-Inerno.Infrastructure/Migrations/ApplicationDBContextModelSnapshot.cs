@@ -17,7 +17,7 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -514,6 +514,7 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
 
                     b.Property<decimal>("Discount")
                         .HasMaxLength(10)
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("DiscountType")
@@ -577,6 +578,7 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
 
                     b.Property<decimal>("Amount")
                         .HasMaxLength(100)
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<bool>("IsDeleted")
@@ -642,6 +644,7 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
 
                     b.Property<decimal>("Price")
                         .HasMaxLength(10)
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ProductImageUrl")
@@ -656,6 +659,7 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
 
                     b.Property<decimal?>("SalePrice")
                         .HasMaxLength(10)
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<Guid>("SizeID")
@@ -663,10 +667,6 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Stock")
-                        .HasMaxLength(10)
-                        .HasColumnType("int");
-
-                    b.Property<int>("TotalRating")
                         .HasMaxLength(10)
                         .HasColumnType("int");
 

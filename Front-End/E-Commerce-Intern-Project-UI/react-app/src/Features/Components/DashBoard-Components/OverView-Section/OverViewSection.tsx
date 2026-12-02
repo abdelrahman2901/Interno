@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { InternoMicroserviceClient } from "../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
-
-const ORDERS_PAGE_SIZE = 20;
+import { formatCompactNumber } from "../../../../Core/Shared/formatCompactNumber";
+import "./OverViewCharts.css";
 
 function useCountUp(value: number) {
   const [display, setDisplay] = useState(0);
@@ -23,45 +23,33 @@ function useCountUp(value: number) {
   return display;
 }
 
+type ChartBar = {
+  key: string;
+  label: string;
+  value: number;
+  color: string;
+};
+
 export default function OverViewSection() {
-  const [totalProducts, setTotalProducts] = useState<number>(0);
-  const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [totalRevenue, setTotalRevenue] = useState<number>(0);
-  const [totalProfit, setTotalProfit] = useState<number>(0);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalOrders, setTotalOrders] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
+  const [totalUsers, setTotalUsers] = useState(0);
   const statsRef = useRef<HTMLDivElement | null>(null);
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const shownRevenue = useCountUp(totalRevenue);
-  const shownProfit = useCountUp(totalProfit);
   const shownOrders = useCountUp(totalOrders);
   const shownProducts = useCountUp(totalProducts);
+  const shownUsers = useCountUp(totalUsers);
 
-  const loadOrdersCount = async () => {
+  const loadOverView = async () => {
     try {
-      const response = await Client.getAllOrders(1, ORDERS_PAGE_SIZE);
+      const response = await Client.getOverView();
       if (response.data && response.isSuccess) {
-        const page = response.data;
-        const items = page.items ?? [];
-        setTotalOrders(page.totalCount ?? items.length);
-        setTotalProfit(
-          items
-            .filter((r) => r.orderStatus === "Delivered")
-            .reduce((total, order) => total + (order.totalAmount ?? 0), 0),
-        );
-        setTotalRevenue(
-          items
-            .filter((r) => r.orderStatus !== "Cancelled")
-            .reduce((total, order) => total + (order.totalAmount ?? 0), 0),
-        );
-      }
-    } catch (err) {
-      console.error(getApiErrorMessage(err));
-    }
-  };
-  const loadProductsCount = async () => {
-    try {
-      const response = await Client.productDetailsVW();
-      if (response.data && response.isSuccess) {
-        setTotalProducts(response.data.length);
+        setTotalProducts(response.data.totalProducts ?? 0);
+        setTotalOrders(response.data.totalOrders ?? 0);
+        setTotalRevenue(response.data.totalRevenue ?? 0);
+        setTotalUsers(response.data.totalUsers ?? 0);
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
@@ -69,8 +57,7 @@ export default function OverViewSection() {
   };
 
   useEffect(() => {
-    loadOrdersCount();
-    loadProductsCount();
+    loadOverView();
   }, []);
 
   useEffect(() => {
@@ -83,6 +70,28 @@ export default function OverViewSection() {
     );
   }, []);
 
+  const bars: ChartBar[] = useMemo(
+    () => [
+      { key: "users", label: "Users", value: totalUsers, color: "#8b6f5e" },
+      { key: "orders", label: "Orders", value: totalOrders, color: "#2c2c2c" },
+      {
+        key: "products",
+        label: "Products",
+        value: totalProducts,
+        color: "#c4a484",
+      },
+    ],
+    [totalUsers, totalOrders, totalProducts],
+  );
+
+  const maxBar = Math.max(1, ...bars.map((b) => b.value));
+  const revenueShare = Math.min(
+    100,
+    Math.round((totalRevenue / Math.max(totalRevenue, 1)) * 100),
+  );
+  const avgOrderValue =
+    totalOrders > 0 ? totalRevenue / totalOrders : 0;
+
   return (
     <>
       <div className="stats-grid" ref={statsRef}>
@@ -90,63 +99,92 @@ export default function OverViewSection() {
           <div className="stat-icon">💰</div>
           <div className="stat-info">
             <h3>Total Revenue</h3>
-            <p className="stat-value">${shownRevenue}</p>
+            <p className="stat-value">${formatCompactNumber(shownRevenue)}</p>
           </div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon">💰</div>
+          <div className="stat-icon">👤</div>
           <div className="stat-info">
-            <h3>Total Profit</h3>
-            <p className="stat-value">${shownProfit}</p>
+            <h3>Total Users</h3>
+            <p className="stat-value">{formatCompactNumber(shownUsers)}</p>
           </div>
         </div>
         <div className="stat-card">
           <div className="stat-icon">📦</div>
           <div className="stat-info">
             <h3>Total Orders</h3>
-            <p className="stat-value">{shownOrders}</p>
+            <p className="stat-value">{formatCompactNumber(shownOrders)}</p>
           </div>
         </div>
         <div className="stat-card">
           <div className="stat-icon">🏷️</div>
           <div className="stat-info">
             <h3>Total Products</h3>
-            <p className="stat-value">{shownProducts}</p>
+            <p className="stat-value">{formatCompactNumber(shownProducts)}</p>
           </div>
         </div>
       </div>
 
-      <div className="recent-activity">
-        <h3>Recent Activity</h3>
-        <div className="activity-list">
-          <div className="activity-item">
-            <span className="activity-icon">🛍️</span>
-            <div className="activity-content">
-              <p>
-                <strong>New order</strong> from John Doe
-              </p>
-              <span className="activity-time">2 minutes ago</span>
-            </div>
+      <div className="overview-charts">
+        <section className="overview-chart-card">
+          <header className="overview-chart-header">
+            <h3>Catalog vs demand</h3>
+            <p>Relative scale of users, orders, and products</p>
+          </header>
+          <div className="overview-bar-chart" role="img" aria-label="Overview bar chart">
+            {bars.map((bar) => {
+              const height = Math.max(8, Math.round((bar.value / maxBar) * 160));
+              return (
+                <div className="overview-bar-col" key={bar.key}>
+                  <div className="overview-bar-value">
+                    {formatCompactNumber(bar.value)}
+                  </div>
+                  <div
+                    className="overview-bar"
+                    style={{ height, background: bar.color }}
+                    title={`${bar.label}: ${bar.value}`}
+                  />
+                  <div className="overview-bar-label">{bar.label}</div>
+                </div>
+              );
+            })}
           </div>
-          <div className="activity-item">
-            <span className="activity-icon">📦</span>
-            <div className="activity-content">
-              <p>
-                <strong>Order #1234</strong> has been shipped
-              </p>
-              <span className="activity-time">15 minutes ago</span>
+        </section>
+
+        <section className="overview-chart-card">
+          <header className="overview-chart-header">
+            <h3>Revenue snapshot</h3>
+            <p>Average order value from current totals</p>
+          </header>
+          <div className="overview-donut-wrap">
+            <div
+              className="overview-donut"
+              style={{
+                background: `conic-gradient(#8b6f5e 0 ${Math.max(8, revenueShare)}%, #e8ddd4 0)`,
+              }}
+              aria-hidden="true"
+            >
+              <div className="overview-donut-hole">
+                <strong>${formatCompactNumber(avgOrderValue)}</strong>
+                <span>AOV</span>
+              </div>
             </div>
+            <ul className="overview-legend">
+              <li>
+                <span className="swatch swatch-accent" />
+                Revenue ${formatCompactNumber(totalRevenue)}
+              </li>
+              <li>
+                <span className="swatch swatch-ink" />
+                Orders {formatCompactNumber(totalOrders)}
+              </li>
+              <li>
+                <span className="swatch swatch-sand" />
+                Users {formatCompactNumber(totalUsers)}
+              </li>
+            </ul>
           </div>
-          <div className="activity-item">
-            <span className="activity-icon">🏷️</span>
-            <div className="activity-content">
-              <p>
-                <strong>New product</strong> added to catalog
-              </p>
-              <span className="activity-time">1 hour ago</span>
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
     </>
   );

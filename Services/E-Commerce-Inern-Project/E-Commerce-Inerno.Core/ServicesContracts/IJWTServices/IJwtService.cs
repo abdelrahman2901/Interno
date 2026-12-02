@@ -8,6 +8,6 @@ namespace E_Commerce_Inerno.Core.ServicesContracts.IJWTServices
     public interface IJwtService
     {
         Task<AuthTokenResponse> CreateJwtToken(ApplicationUser user);
-        Result<ClaimsPrincipal?> GetPrincipalFromJwtToken(string? token);
+        Result<ClaimsPrincipal?> GetPrincipalFromJwtToken(string? token,string jwtKey,string issuer,string audience);
     }
 }

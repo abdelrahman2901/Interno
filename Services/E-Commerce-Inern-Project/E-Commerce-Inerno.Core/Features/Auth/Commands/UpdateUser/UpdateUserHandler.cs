@@ -41,7 +41,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.UpdateUser
                 return Result<AuthUserDetailsDTO>.NotFound("User not found");
             }
 
-            string jsonOldValues = JsonSerializer.Serialize<ApplicationUser>(user);
+            var auditSnapshot = AuditMetadataBuilder.Capture(user);
             _Mapper.Map(request, user);
 
             var SaveResult = await _AuthRepo.SaveChanges();
@@ -51,8 +51,8 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.UpdateUser
             }
 
             AuthUserDetailsDTO UserDetails = _Mapper.Map<AuthUserDetailsDTO>(user);
-            string jsonNewValues = JsonSerializer.Serialize<ApplicationUser>(user);
-            AuditRequest Request = new(user.UserID, ActionTypeEnum.Update, nameof(ApplicationUser), jsonOldValues, jsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, user);
+            AuditRequest Request = new(user.UserID, ActionTypeEnum.Update, nameof(ApplicationUser), auditMetadata.OldValues, auditMetadata.NewValues);
 
             await _policy.ExecuteAsync(async () =>
             {

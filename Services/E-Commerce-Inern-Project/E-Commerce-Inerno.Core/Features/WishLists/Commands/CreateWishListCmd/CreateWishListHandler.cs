@@ -52,7 +52,7 @@ namespace E_Commerce_Inerno.Core.Features.WishLists.Commands.CreateWishListCmd
             {
                 return Result<bool>.InternalError("Failed To SaveCHanges");
             }
-            string JsonNewValues = JsonSerializer.Serialize<WishList>(wishlist);
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(wishlist);
             AuditRequest AuditRequest = new(request.UserID, ActionTypeEnum.Create, nameof(WishList), null, JsonNewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 

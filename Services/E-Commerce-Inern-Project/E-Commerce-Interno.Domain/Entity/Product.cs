@@ -13,17 +13,6 @@ namespace E_Commerce_Interno.Domain.Entity
         [ForeignKey(nameof(CategoryID))]
         public Category Category { get; set; }
         [MaxLength(100)]
-        public string ProductName { get; set; }
-        [MaxLength(10)]
-        public decimal Price { get; set; }
-        [MaxLength(10)]
-        public decimal? SalePrice { get; set; } = 0;
-        [MaxLength(10)]
-        public int Stock { get; set; }
-        [MaxLength(10)]
-        public int TotalRating { get; set; } = 0;
-
-        [MaxLength(100)]
         public Guid SizeID { get; set; }
         [ForeignKey(nameof(SizeID))]
         public Size Size { get; set; }
@@ -32,6 +21,16 @@ namespace E_Commerce_Interno.Domain.Entity
         public Guid ColorID { get; set; }
         [ForeignKey(nameof(ColorID))]
         public Colors Color { get; set; }
+
+        [MaxLength(100)]
+        public string ProductName { get; set; }
+        [MaxLength(10)]
+        public decimal Price { get; set; }
+        [MaxLength(10)]
+        public decimal? SalePrice { get; set; } = 0;
+        [MaxLength(10)]
+        public int Stock { get; set; }
+
         
         public DateTime CreatedAt { get; set; }
         [MaxLength(200)]
