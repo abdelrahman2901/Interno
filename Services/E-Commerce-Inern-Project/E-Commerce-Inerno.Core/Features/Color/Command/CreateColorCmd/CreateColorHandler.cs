@@ -19,14 +19,13 @@ namespace E_Commerce_Inerno.Core.Features.Color.Command.CreateColorCmd
         private readonly IColorRepository _colorRepo;
         private readonly IMapper _mapper;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IUserRepository _UserRepo;
         private readonly IDistributedCache _cache;
+        private readonly string ColorsKey = "Colors";
         
 
-        public CreateColorHandler(IColorRepository colorRepository, IDistributedCache cache, IUserRepository UserRepo, IInternoEventPublisher Publisher, IMapper mapper)
+        public CreateColorHandler(IColorRepository colorRepository, IDistributedCache cache, IInternoEventPublisher Publisher, IMapper mapper)
         {
             _colorRepo = colorRepository;
-            _UserRepo = UserRepo;
             _mapper = mapper;
             _Publisher = Publisher;
             _cache = cache;
@@ -43,13 +42,10 @@ namespace E_Commerce_Inerno.Core.Features.Color.Command.CreateColorCmd
 
             string JsonNewValues = AuditMetadataBuilder.BuildCreate(color);
             AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Create, nameof(Colors), null, JsonNewValues);
-            await _Publisher.PublishAuditAsync(AuditRequest);
+            var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
 
-            //Inserting Data To Cahce
-            string ColorKey = $"Color:{color.ColorID}";
-            string ColorJson = JsonSerializer.Serialize<ColorResponse>(_mapper.Map<ColorResponse>(color));
-            var options = new DistributedCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(60)).SetSlidingExpiration(TimeSpan.FromMinutes(30));
-            await _cache.SetStringAsync(ColorKey, ColorJson, options);
+            var cacheTask = _cache.RemoveAsync(ColorsKey);
+            Task.WaitAll(auditTask,cacheTask);
 
             return Result<ColorResponse>.Success(_mapper.Map<ColorResponse>(color));
         }

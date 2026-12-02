@@ -1,14 +1,12 @@
-using E_Commerce_Inerno.Core.Domain.RepositoryContracts.ITransectionRepo;
 using E_Commerce_Inerno.Core.Communication;
-
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
+using E_Commerce_Inerno.Core.Domain.RepositoryContracts.ITransectionRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IBannerRepo;
-using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
-using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.DeleteBannerCmd
 {
@@ -17,16 +15,16 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.DeleteBannerCmd
         private readonly IBannerRepository _bannerRepository;
         private readonly ITransectionRepository _transection;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IUserRepository _UserRepo;
+        private readonly IDistributedCache _cache;
         private readonly BannerImageStorage _imageStorage;
-        
+        private readonly string _cacheKey = "AllBanners";
 
-        public DeleteBannerHandler(IBannerRepository bannerRepository, IUserRepository UserRepo, IInternoEventPublisher Publisher, ITransectionRepository transection, BannerImageStorage imageStorage)
+        public DeleteBannerHandler(IBannerRepository bannerRepository, IInternoEventPublisher Publisher, ITransectionRepository transection, BannerImageStorage imageStorage, IDistributedCache cache)
         {
             _bannerRepository = bannerRepository;
+            _cache = cache;
             _transection = transection;
             _Publisher = Publisher;
-            _UserRepo = UserRepo;
             _imageStorage = imageStorage;
         }
 
@@ -37,6 +35,7 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.DeleteBannerCmd
             {
                 return Result<bool>.InternalError("Failed To Start Transection");
             }
+
             try
             {
                 var existing = await _bannerRepository.GetBannerByID(request.BannerID, false);
@@ -59,7 +58,10 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.DeleteBannerCmd
 
                 var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, existing);
                 AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(BannerSlide), auditMetadata.OldValues, auditMetadata.NewValues);
-                await _Publisher.PublishAuditAsync(AuditRequest);
+                var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
+
+                var cacheTask = _cache.RemoveAsync(_cacheKey);
+                Task.WaitAll(auditTask, cacheTask);
 
                 await transection.CommitAsync();
                 return Result<bool>.Success(existing.IsDeleted);

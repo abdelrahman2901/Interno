@@ -13,7 +13,6 @@ import {
 import { config } from "../../../Core/config";
 import { API } from "../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../Core/Shared/getApiErrorMessage";
-import { getPrefetchCache } from "../../../lib/prefetch";
 
 export default function Home() {
   const [CurrentFilter, SetCurrentFilter] = useState<string | undefined>();
@@ -28,11 +27,6 @@ export default function Home() {
   }, []);
 
   const loadCategories = async () => {
-    const peeked = getPrefetchCache().categories;
-    if (peeked?.length) {
-      setCategories(peeked as CategoryResponse[]);
-      return;
-    }
     try {
       const response = await Client.getCategoriesWithSubCat();
       if (response.isSuccess) {

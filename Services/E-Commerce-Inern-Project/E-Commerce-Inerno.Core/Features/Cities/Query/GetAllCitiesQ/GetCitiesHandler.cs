@@ -14,7 +14,7 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Query.GetAllCitiesQ
         private readonly ICityRepository _cityRepository;
         private readonly IMapper _mapper;
         private readonly IDistributedCache _cache;
-
+        private readonly string CitiesKey = "Cities";
         public GetCitiesHandler(ICityRepository cityRepository, IDistributedCache cache, IMapper mapper)
         {
             _cityRepository = cityRepository;
@@ -24,7 +24,7 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Query.GetAllCitiesQ
 
         public async Task<Result<IEnumerable<CityResponse>>> Handle(GetCitiesQuery request, CancellationToken cancellationToken)
         {
-            string CitiesKey = "Cities";
+            
             string? CachedCities = await _cache.GetStringAsync(CitiesKey);
             if (CachedCities != null)
             {

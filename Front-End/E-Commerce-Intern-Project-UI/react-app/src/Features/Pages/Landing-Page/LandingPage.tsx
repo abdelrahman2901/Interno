@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Preloader from "../../Components/landing/Preloader";
 import LandingHero from "../../Components/landing/LandingHero";
 import OnboardingSteps from "../../Components/landing/OnboardingSteps";
@@ -8,14 +9,18 @@ import StatsSection from "../../Components/landing/StatsSection";
 import TrustedUsers from "../../Components/landing/TrustedUsers";
 import FeaturesSection from "../../Components/landing/FeaturesSection";
 import FinalCta from "../../Components/landing/FinalCta";
+import { setOnboarded } from "../../../lib/onboarding";
 import "../../Components/landing/landing.css";
-import { prefetchAppData, setOnboarded } from "../../../lib/prefetch";
 
+gsap.registerPlugin(ScrollTrigger);
+
+/** Dedicated landing/onboarding page — no prefetch; Home loads its own APIs after redirect. */
 export default function LandingPage() {
   const navigate = useNavigate();
   const [showPreloader, setShowPreloader] = useState(true);
   const [preloaderMounted, setPreloaderMounted] = useState(true);
   const [progress, setProgress] = useState(8);
+
   const reduceMotion = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -26,37 +31,39 @@ export default function LandingPage() {
   useEffect(() => {
     let cancelled = false;
     const tick = window.setInterval(() => {
-      setProgress((p) => Math.min(92, p + Math.random() * 8 + 2));
-    }, 220);
+      setProgress((p) => Math.min(92, p + Math.random() * 10 + 3));
+    }, 180);
 
-    prefetchAppData({ minMs: 1800, timeoutMs: 8000 })
-      .catch(() => undefined)
-      .finally(() => {
-        if (cancelled) return;
-        window.clearInterval(tick);
-        setProgress(100);
-        window.setTimeout(() => setShowPreloader(false), 200);
-      });
+    const finish = window.setTimeout(() => {
+      if (cancelled) return;
+      window.clearInterval(tick);
+      setProgress(100);
+      window.setTimeout(() => setShowPreloader(false), 150);
+    }, 1800);
 
     return () => {
       cancelled = true;
       window.clearInterval(tick);
+      window.clearTimeout(finish);
     };
   }, []);
 
   const enterApp = useCallback(() => {
     setOnboarded(true);
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+
     const root = document.querySelector(".landing-page");
     if (!root || reduceMotion) {
-      navigate("/Home");
+      navigate("/Home", { replace: true });
       return;
     }
+
     gsap.to(root, {
       opacity: 0,
-      y: -18,
-      duration: 0.45,
+      y: -12,
+      duration: 0.35,
       ease: "power2.in",
-      onComplete: () => navigate("/Home"),
+      onComplete: () => navigate("/Home", { replace: true }),
     });
   }, [navigate, reduceMotion]);
 

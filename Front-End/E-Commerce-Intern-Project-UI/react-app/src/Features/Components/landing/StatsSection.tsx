@@ -47,8 +47,10 @@ export default function StatsSection({ reduceMotion }: Props) {
                   duration: 1.4,
                   ease: "power2.out",
                   onUpdate: () => {
+                    const node = valuesRef.current[i];
+                    if (!node) return;
                     const decimals = s.decimals ?? 0;
-                    el.textContent = `${obj.v.toFixed(decimals)}${s.suffix ?? ""}`;
+                    node.textContent = `${obj.v.toFixed(decimals)}${s.suffix ?? ""}`;
                   },
                 });
               });

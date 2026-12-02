@@ -1,0 +1,280 @@
+/* Skeleton Loader Styles */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Product Card Skeleton */
+.skeleton-product-card {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-image {
+  width: 100%;
+  aspect-ratio: 3/4;
+}
+
+.skeleton-content {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-title {
+  height: 20px;
+  width: 80%;
+}
+
+.skeleton-text {
+  height: 14px;
+  width: 60%;
+}
+
+.skeleton-price {
+  height: 24px;
+  width: 40%;
+}
+
+.skeleton-button {
+  height: 44px;
+  width: 100%;
+}
+
+/* Category Skeleton (legacy circle) */
+.skeleton-category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+}
+
+.skeleton-category-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+
+.skeleton-category-text {
+  height: 16px;
+  width: 80px;
+}
+
+/* Category card skeleton — mirrors .category-card */
+.skeleton-category-card {
+  position: relative;
+  border-radius: 4px;
+  overflow: hidden;
+  animation: pulse 1.5s ease-in-out infinite;
+  background: #fff;
+}
+
+.skeleton-category-card-image {
+  width: 100%;
+  height: 320px;
+  border-radius: 0;
+}
+
+.skeleton-category-card-overlay {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-category-card-title {
+  height: 18px;
+  width: 55%;
+}
+
+.skeleton-category-card-meta {
+  height: 12px;
+  width: 40%;
+}
+
+/* Banner / hero skeleton — mirrors .hero layout */
+.skeleton-hero {
+  background: #e8ddd4;
+  overflow: hidden;
+}
+
+.skeleton-hero-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 500px;
+  padding: 0 24px;
+  gap: 24px;
+}
+
+.skeleton-hero-content {
+  flex: 1;
+  padding-right: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skeleton-hero-label {
+  height: 12px;
+  width: 120px;
+}
+
+.skeleton-hero-title {
+  height: 42px;
+  width: 90%;
+}
+
+.skeleton-hero-title--short {
+  width: 65%;
+  height: 36px;
+}
+
+.skeleton-hero-subtitle {
+  height: 16px;
+  width: 75%;
+  margin-top: 4px;
+}
+
+.skeleton-hero-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.skeleton-hero-btn {
+  height: 48px;
+  width: 140px;
+}
+
+.skeleton-hero-btn--outline {
+  width: 120px;
+  background: linear-gradient(90deg, #ddd 25%, #ccc 50%, #ddd 75%);
+  background-size: 200% 100%;
+}
+
+.skeleton-hero-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.skeleton-hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.skeleton-hero-dot--active {
+  width: 28px;
+}
+
+.skeleton-hero-image {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.skeleton-hero-img {
+  width: 100%;
+  max-width: 480px;
+  height: 470px;
+  margin-right: 2.9rem;
+}
+
+@media (max-width: 768px) {
+  .skeleton-hero-container {
+    flex-direction: column;
+    padding: 40px 24px;
+  }
+
+  .skeleton-hero-content {
+    padding-right: 0;
+    width: 100%;
+  }
+
+  .skeleton-hero-image {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .skeleton-hero-img {
+    max-width: 100%;
+    margin-right: 0;
+    height: min(470px, 70vw);
+  }
+}
+
+/* Cart Item Skeleton */
+.skeleton-cart-item {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.skeleton-cart-image {
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+
+.skeleton-cart-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-cart-title {
+  height: 18px;
+  width: 70%;
+}
+
+.skeleton-cart-text {
+  height: 14px;
+  width: 50%;
+}
+
+.skeleton-cart-price {
+  height: 20px;
+  width: 30%;
+}
+
+.skeleton-cart-quantity {
+  width: 100px;
+  height: 36px;
+}
+
+/* Pulse animation for cards */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}

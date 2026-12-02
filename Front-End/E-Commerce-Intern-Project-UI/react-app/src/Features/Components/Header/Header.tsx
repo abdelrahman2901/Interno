@@ -15,37 +15,32 @@ import {
 } from "../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config, getBannerImageUrl } from "../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../Core/Shared/getApiErrorMessage";
-import { takePrefetchBanners } from "../../../lib/prefetch";
+import { BannerHeroSkeleton } from "../Shared/SkeletonLoader/SkeletonLoader";
 
 export default function Header() {
   const [slide, setSlide] = useState<BannerSlideResponse>();
   const [slides, setSlides] = useState<BannerSlideResponse[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const heroRef = useRef<HTMLDivElement | null>(null);
   const heroImageRef = useRef<HTMLDivElement | null>(null);
   const trustRef = useRef<HTMLDivElement | null>(null);
   const hasAnimated = useRef(false);
 
-  const applySlides = (data: BannerSlideResponse[]) => {
-    setCurrentIndex(0);
-    setSlides(data);
-    setSlide(data[0]);
-  };
-
   const loadSlides = async () => {
-    const cached = takePrefetchBanners();
-    if (cached?.length) {
-      applySlides(cached);
-      return;
-    }
+    setIsLoading(true);
     try {
       const response = await Client.getAllBanners();
       if (response.data && response.isSuccess) {
-        applySlides(response.data);
+        setCurrentIndex(0);
+        setSlides(response.data);
+        setSlide(response.data[0]);
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -106,72 +101,78 @@ export default function Header() {
         <strong>WELCOME10</strong> FOR 10% OFF
       </div>
 
-      <section
-        className="hero"
-        style={{ background: slide?.backgroundColor?.colorHexCode }}
-      >
-        <div className="hero-container">
-          <div className="hero-content" ref={heroRef}>
-            <div
-              className="hero-label"
-              style={{ color: slide?.accentColor?.colorHexCode }}
-            >
-              ── {slide?.label}
-            </div>
-            <h1
-              className="hero-title"
-              dangerouslySetInnerHTML={{ __html: slide?.title! }}
-            />
-            <p className="hero-subtitle">{slide?.subtitle}</p>
-            <div className="hero-buttons">
-              <button
-                className="btn-primary "
-                style={{ background: slide?.accentColor?.colorHexCode }}
+      {isLoading ? (
+        <BannerHeroSkeleton />
+      ) : (
+        <section
+          className="hero"
+          style={{ background: slide?.backgroundColor?.colorHexCode }}
+        >
+          <div className="hero-container">
+            <div className="hero-content" ref={heroRef}>
+              <div
+                className="hero-label"
+                style={{ color: slide?.accentColor?.colorHexCode }}
               >
-                {slide?.cta}
-              </button>
-              <button className="btn-outline">View All</button>
-            </div>
-            <div className="slide-dots" role="tablist" aria-label="Hero slides">
-              {slides.map((item, index) => (
-                <button
-                  key={item.bannerSlideID ?? index}
-                  type="button"
-                  role="tab"
-                  aria-selected={currentIndex === index}
-                  aria-label={`Go to slide ${index + 1}`}
-                  className={`dot ${currentIndex === index ? "active" : ""}`}
-                  onClick={() => goToSlide(index)}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="hero-image" ref={heroImageRef}>
-            <div className="hero-image-frame">
-              <button
-                type="button"
-                className="slide-btn prev"
-                aria-label="Previous slide"
-                onClick={() => imageSlide("Left")}
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <img
-                src={getBannerImageUrl(slide?.bannerSlideID ?? slide?.imageUrl)}
-                alt=""
+                ── {slide?.label}
+              </div>
+              <h1
+                className="hero-title"
+                dangerouslySetInnerHTML={{ __html: slide?.title! }}
               />
-              <button
-                type="button"
-                className="slide-btn next"
-                aria-label="Next slide"
-                onClick={() => imageSlide("Right")}
-              >
-                <ChevronRight size={18} />
-              </button>
+              <p className="hero-subtitle">{slide?.subtitle}</p>
+              <div className="hero-buttons">
+                <button
+                  className="btn-primary "
+                  style={{ background: slide?.accentColor?.colorHexCode }}
+                >
+                  {slide?.cta}
+                </button>
+                <button className="btn-outline">View All</button>
+              </div>
+              <div className="slide-dots" role="tablist" aria-label="Hero slides">
+                {slides.map((item, index) => (
+                  <button
+                    key={item.bannerSlideID ?? index}
+                    type="button"
+                    role="tab"
+                    aria-selected={currentIndex === index}
+                    aria-label={`Go to slide ${index + 1}`}
+                    className={`dot ${currentIndex === index ? "active" : ""}`}
+                    onClick={() => goToSlide(index)}
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="hero-image" ref={heroImageRef}>
+              <div className="hero-image-frame">
+                <button
+                  type="button"
+                  className="slide-btn prev"
+                  aria-label="Previous slide"
+                  onClick={() => imageSlide("Left")}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <img
+                  src={getBannerImageUrl(
+                    slide?.bannerSlideID ?? slide?.imageUrl,
+                  )}
+                  alt=""
+                />
+                <button
+                  type="button"
+                  className="slide-btn next"
+                  aria-label="Next slide"
+                  onClick={() => imageSlide("Right")}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="trust-badges">
         <div className="trust-container" ref={trustRef}>

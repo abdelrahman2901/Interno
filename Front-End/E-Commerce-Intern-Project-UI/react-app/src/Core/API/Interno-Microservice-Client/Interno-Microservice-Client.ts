@@ -3345,6 +3345,7 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @param actorID (optional) 
      * @param productName (optional) 
      * @param categoryID (optional) 
      * @param price (optional) 
@@ -3357,11 +3358,15 @@ export class InternoMicroserviceClient {
      * @param productImage (optional) 
      * @return OK
      */
-    productPOST(productName: string | undefined, categoryID: string | undefined, price: number | undefined, salePrice: number | undefined, sizeID: string | undefined, colorID: string | null | undefined, colorHexCode: string | null | undefined, stock: number | undefined, active: boolean | undefined, productImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    productPOST(actorID: string | undefined, productName: string | undefined, categoryID: string | undefined, price: number | undefined, salePrice: number | undefined, sizeID: string | undefined, colorID: string | null | undefined, colorHexCode: string | null | undefined, stock: number | undefined, active: boolean | undefined, productImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Product";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (actorID === null || actorID === undefined)
+            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
+        else
+            content_.append("ActorID", actorID.toString());
         if (productName === null || productName === undefined)
             throw new globalThis.Error("The parameter 'productName' cannot be null.");
         else
@@ -3445,6 +3450,7 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @param actorID (optional) 
      * @param productID (optional) 
      * @param productName (optional) 
      * @param categoryID (optional) 
@@ -3458,8 +3464,12 @@ export class InternoMicroserviceClient {
      * @param productImage (optional) 
      * @return OK
      */
-    productPUT(productID: string | undefined, productName: string | undefined, categoryID: string | undefined, price: number | undefined, sizeID: string | undefined, colorID: string | null | undefined, colorHexCode: string | null | undefined, salePrice: number | undefined, stock: number | undefined, active: boolean | undefined, productImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    productPUT(actorID: string | undefined, productID: string | undefined, productName: string | undefined, categoryID: string | undefined, price: number | undefined, sizeID: string | undefined, colorID: string | null | undefined, colorHexCode: string | null | undefined, salePrice: number | undefined, stock: number | undefined, active: boolean | undefined, productImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Product?";
+        if (actorID === null)
+            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
+        else if (actorID !== undefined)
+            url_ += "ActorID=" + encodeURIComponent("" + actorID) + "&";
         if (productID === null)
             throw new globalThis.Error("The parameter 'productID' cannot be null.");
         else if (productID !== undefined)
@@ -5250,6 +5260,7 @@ export class AdminOverviewResponse implements IAdminOverviewResponse {
     totalUsers?: number;
     totalOrders?: number;
     totalRevenue?: number;
+    totalProfit?: number;
     totalProducts?: number;
 
     constructor(data?: IAdminOverviewResponse) {
@@ -5266,6 +5277,7 @@ export class AdminOverviewResponse implements IAdminOverviewResponse {
             this.totalUsers = _data["totalUsers"];
             this.totalOrders = _data["totalOrders"];
             this.totalRevenue = _data["totalRevenue"];
+            this.totalProfit = _data["totalProfit"];
             this.totalProducts = _data["totalProducts"];
         }
     }
@@ -5282,6 +5294,7 @@ export class AdminOverviewResponse implements IAdminOverviewResponse {
         data["totalUsers"] = this.totalUsers;
         data["totalOrders"] = this.totalOrders;
         data["totalRevenue"] = this.totalRevenue;
+        data["totalProfit"] = this.totalProfit;
         data["totalProducts"] = this.totalProducts;
         return data;
     }
@@ -5291,6 +5304,7 @@ export interface IAdminOverviewResponse {
     totalUsers?: number;
     totalOrders?: number;
     totalRevenue?: number;
+    totalProfit?: number;
     totalProducts?: number;
 }
 

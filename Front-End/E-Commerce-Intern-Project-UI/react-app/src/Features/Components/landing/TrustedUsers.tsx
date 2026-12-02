@@ -33,6 +33,7 @@ export default function TrustedUsers({ reduceMotion }: Props) {
 
   useEffect(() => {
     if (!sectionRef.current) return;
+    let countTween: gsap.core.Tween | undefined;
     const ctx = gsap.context(() => {
       gsap.fromTo(
         sectionRef.current!.querySelectorAll("[data-trusted]"),
@@ -48,20 +49,21 @@ export default function TrustedUsers({ reduceMotion }: Props) {
             start: "top 80%",
             once: true,
             onEnter: () => {
-              if (!countRef.current) return;
+              const el = countRef.current;
+              if (!el) return;
               if (reduceMotion) {
-                countRef.current.textContent = count.toLocaleString();
+                el.textContent = count.toLocaleString();
                 return;
               }
               const obj = { v: 0 };
-              gsap.to(obj, {
+              countTween = gsap.to(obj, {
                 v: count,
                 duration: 1.5,
                 ease: "power2.out",
                 onUpdate: () => {
-                  countRef.current!.textContent = Math.round(
-                    obj.v,
-                  ).toLocaleString();
+                  if (!countRef.current) return;
+                  countRef.current.textContent =
+                    Math.round(obj.v).toLocaleString();
                 },
               });
             },
@@ -69,7 +71,10 @@ export default function TrustedUsers({ reduceMotion }: Props) {
         },
       );
     }, sectionRef);
-    return () => ctx.revert();
+    return () => {
+      countTween?.kill();
+      ctx.revert();
+    };
   }, [count, reduceMotion]);
 
   return (

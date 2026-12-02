@@ -12,13 +12,14 @@ using System.Text.Json;
 
 namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryCommad
 {
-    public class CreateCategoryCmdHandler : IRequestHandler<CategoryRequest, Result<CategoryResponse>>
+    public class CreateCategoryCmdHandler : IRequestHandler<CreateCategoryCommand, Result<CategoryResponse>>
     {
         private readonly ICategoryRepository _CatRepo;
         private readonly IMapper _Mapper;
         private readonly CategoryImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
         private readonly IDistributedCache _cache;
+        private readonly string CatKey = "AllSubCategories";
 
         public CreateCategoryCmdHandler(ICategoryRepository catRepo, IDistributedCache cache, IInternoEventPublisher Publisher, CategoryImageStorage imageStorage, IMapper mapper)
         {
@@ -29,7 +30,7 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryComm
             _cache = cache;
         }
 
-        public async Task<Result<CategoryResponse>> Handle(CategoryRequest request, CancellationToken cancellationToken)
+        public async Task<Result<CategoryResponse>> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
         {
             if (await _CatRepo.IsCategoryExistsByName(request.CategoryName))
             {
@@ -63,7 +64,7 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryComm
             var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
 
             // Cache the newly created category
-            string CatKey = "Categories";
+          
             var cacheTask = _cache.RemoveAsync(CatKey);
             Task.WaitAll(auditTask, cacheTask);
 

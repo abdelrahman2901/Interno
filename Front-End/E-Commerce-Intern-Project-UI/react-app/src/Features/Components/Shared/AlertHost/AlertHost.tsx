@@ -1,4 +1,4 @@
-import { useAlertStore } from "../../../Core/Global-State-Management/Zusstand/AlertStore/AlertStore";
+import { useAlertStore } from "../../../../Core/Global-State-Management/Zusstand/AlertStore/AlertStore";
 import "./AlertHost.css";
 
 export default function AlertHost() {

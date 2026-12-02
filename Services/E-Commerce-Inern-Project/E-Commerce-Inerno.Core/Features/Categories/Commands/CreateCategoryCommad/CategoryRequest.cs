@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryCommad
 {
-    public class CategoryRequest : IRequest<Result<CategoryResponse>>
+    public class CreateCategoryCommand : IRequest<Result<CategoryResponse>>
     {
         [JsonIgnore]
         public Guid ActorID { get; set; }

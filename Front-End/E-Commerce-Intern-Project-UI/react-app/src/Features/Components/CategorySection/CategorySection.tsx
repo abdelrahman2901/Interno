@@ -10,39 +10,39 @@ import {
 import { API, config } from "../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../Core/Shared/getApiErrorMessage";
 import { getCategoryImage } from "../../../Core/Shared/getCategoryImage";
-import { getPrefetchCache } from "../../../lib/prefetch";
+import { CategoryCardSkeleton } from "../Shared/SkeletonLoader/SkeletonLoader";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function CategorySection() {
   const [Categories, SetCategories] = useState<SubCategoryResponse[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
+
   useEffect(() => {
     const loadCats = async () => {
-      const cached = getPrefetchCache().categories;
-      if (cached?.length) {
-        SetCategories(cached);
-        return;
-      }
+      setIsLoading(true);
       try {
         const response = await Client.getCategoriesWithSubCat();
 
         if (response.statusCode! > 200) {
-          console.log(getApiErrorMessage(response, { notify: false }));
+          console.log(getApiErrorMessage(response));
         }
         if (response.data) {
           SetCategories(response.data!);
         }
       } catch (err) {
         console.error(getApiErrorMessage(err));
+      } finally {
+        setIsLoading(false);
       }
     };
     loadCats();
   }, []);
 
   useEffect(() => {
-    if (!gridRef.current || Categories.length === 0) return;
+    if (!gridRef.current || Categories.length === 0 || isLoading) return;
     const cards = gridRef.current.querySelectorAll(".category-card");
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -62,7 +62,7 @@ export default function CategorySection() {
       );
     }, gridRef);
     return () => ctx.revert();
-  }, [Categories]);
+  }, [Categories, isLoading]);
 
   return (
     <>
@@ -73,40 +73,44 @@ export default function CategorySection() {
           <div className="main-title-underline"></div>
         </div>
         <div className="categories-grid" ref={gridRef}>
-          {Categories.map((cat, index) => (
-            <div
-              className="category-card"
-              key={cat.categoryID}
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                e.currentTarget.style.setProperty(
-                  "--spot-x",
-                  `${e.clientX - rect.left}px`,
-                );
-                e.currentTarget.style.setProperty(
-                  "--spot-y",
-                  `${e.clientY - rect.top}px`,
-                );
-              }}
-            >
-              <Link
-                to={`/Home/Products?Category=${cat.categoryName}&SubCategory=All&Price=0&Size=All&Color=All`}
-              >
-                <img
-                  src={getCategoryImage(cat, index)}
-                  alt={cat.categoryName}
-                />
-              </Link>
-              <div className="category-overlay">
-                <div className="category-name">{cat.categoryName}</div>
-                <div className="category-count">
-                  {cat.subCategories?.length! > 0
-                    ? `${cat.subCategories?.length!}+ styles`
-                    : "No Styles Was Added Recently"}
+          {isLoading
+            ? Array.from({ length: 4 }).map((_, index) => (
+                <CategoryCardSkeleton key={index} />
+              ))
+            : Categories.map((cat, index) => (
+                <div
+                  className="category-card"
+                  key={cat.categoryID}
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty(
+                      "--spot-x",
+                      `${e.clientX - rect.left}px`,
+                    );
+                    e.currentTarget.style.setProperty(
+                      "--spot-y",
+                      `${e.clientY - rect.top}px`,
+                    );
+                  }}
+                >
+                  <Link
+                    to={`/Home/Products?Category=${cat.categoryName}&SubCategory=All&Price=0&Size=All&Color=All`}
+                  >
+                    <img
+                      src={getCategoryImage(cat, index)}
+                      alt={cat.categoryName}
+                    />
+                  </Link>
+                  <div className="category-overlay">
+                    <div className="category-name">{cat.categoryName}</div>
+                    <div className="category-count">
+                      {cat.subCategories?.length! > 0
+                        ? `${cat.subCategories?.length!}+ styles`
+                        : "No Styles Was Added Recently"}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              ))}
         </div>
       </section>
     </>

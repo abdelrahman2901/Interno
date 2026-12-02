@@ -2,7 +2,10 @@ import React, { useEffect, useState } from "react";
 import "../../Shared/css/Model.css";
 import { CategoryResponse, FileParameter, InternoMicroserviceClient, SubCategoryResponse } from "../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../../Core/Shared/API-URL";
-import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessage";
+import {
+  getApiErrorMessage,
+  showApiErrorAlert,
+} from "../../../../../Core/Shared/getApiErrorMessage";
 type props = {
   onClose: () => void;
   categoires: SubCategoryResponse[];
@@ -90,7 +93,7 @@ export default function AddCategoryModel({
         console.log(response);
         onAddnewCategory();
       } catch (err) {
-        console.error(getApiErrorMessage(err));
+        showApiErrorAlert(err);
       } finally {
         setIsSaving(false);
       }

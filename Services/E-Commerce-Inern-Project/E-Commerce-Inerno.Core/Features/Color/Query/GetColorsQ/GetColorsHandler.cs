@@ -13,6 +13,7 @@ namespace E_Commerce_Inerno.Core.Features.Color.Query.GetColorsQ
         private readonly IColorRepository _colorRepo;
         private readonly IMapper _mapper;
         private readonly IDistributedCache _cache;
+        private readonly string ColorsKey = "Colors";
 
         public GetColorsHandler(IColorRepository colorRepository, IDistributedCache cache, IMapper mapper)
         {
@@ -23,7 +24,6 @@ namespace E_Commerce_Inerno.Core.Features.Color.Query.GetColorsQ
 
         public async Task<Result<IEnumerable<ColorResponse>>> Handle(GetColorsQuery request, CancellationToken cancellationToken)
         {
-            string ColorsKey = "Colors";
             string? CachedColors = await _cache.GetStringAsync(ColorsKey);
             if (CachedColors != null)
             {

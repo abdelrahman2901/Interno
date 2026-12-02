@@ -73,8 +73,8 @@ namespace E_Commerce_Inerno.Core.Mapper
             //Category
             CreateMap<Category, CategoryResponse>();
             CreateMap<Category, SubCategoryResponse>();
-            CreateMap<CategoryRequest, Category>();
-            CreateMap<UpdateCategoryRequest, Category>();
+            CreateMap<CreateCategoryCommand, Category>();
+            CreateMap<UpdateCategoryCommand, Category>();
 
             //colors
             CreateMap<Colors, ColorResponse>();
@@ -169,12 +169,12 @@ namespace E_Commerce_Inerno.Core.Mapper
             CreateMap<OrderItems, OrderItemDetails>();
 
             //Banners
-            CreateMap<CreateBannerRequest, BannerSlide>().ForMember(dest => dest.BannerSlideID, opt => opt.MapFrom(src => Guid.NewGuid()))
+            CreateMap<CreateBannerCommand, BannerSlide>().ForMember(dest => dest.BannerSlideID, opt => opt.MapFrom(src => Guid.NewGuid()))
                 .ForMember(dest => dest.IsDeleted, opt => opt.Ignore())
                 .ForMember(dest => dest.ImageHash, opt => opt.Ignore())
                 .ForMember(dest => dest.ImageUrl, opt => opt.Ignore())
                 .ForMember(dest => dest.IsActive, opt => opt.Ignore());
-            CreateMap<UpdateBannerRequest, BannerSlide>()
+            CreateMap<UpdateBannerCommand, BannerSlide>()
                 .ForMember(dest => dest.IsDeleted, opt => opt.Ignore())
                   .ForMember(dest => dest.ImageHash, opt => opt.Ignore())
                 .ForMember(dest => dest.ImageUrl, opt => opt.Ignore())

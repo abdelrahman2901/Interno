@@ -1,13 +1,11 @@
 using E_Commerce_Inerno.Core.Communication;
-
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.RepositoryContracts.IBannerRepo;
-using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
-using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.ToggleBannerActiviationCmd
 {
@@ -15,14 +13,15 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.ToggleBannerActiv
     {
         private readonly IBannerRepository _bannerRepository;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IUserRepository _UserRepo;
-        
+        private readonly IDistributedCache _cache;
+        private readonly string _cacheKey = "AllBanners";
 
-        public ToggleBannerActiviationHandler(IBannerRepository bannerRepository, IUserRepository UserRepo, IInternoEventPublisher Publisher)
+        public ToggleBannerActiviationHandler(IBannerRepository bannerRepository, IInternoEventPublisher Publisher, IDistributedCache cache)
         {
             _bannerRepository = bannerRepository;
             _Publisher = Publisher;
-            _UserRepo = UserRepo;
+
+            _cache = cache;
         }
 
         public async Task<Result<bool>> Handle(ToggleBannerActiviationRequest request, CancellationToken cancellationToken)
@@ -42,7 +41,10 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.ToggleBannerActiv
             var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, existing);
 
             AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Update, nameof(BannerSlide), auditMetadata.OldValues, auditMetadata.NewValues);
-            await _Publisher.PublishAuditAsync(AuditRequest);
+            var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
+
+            var cacheTask = _cache.RemoveAsync(_cacheKey);
+            Task.WaitAll(auditTask, cacheTask);
 
             return Result<bool>.Success(true);
         }

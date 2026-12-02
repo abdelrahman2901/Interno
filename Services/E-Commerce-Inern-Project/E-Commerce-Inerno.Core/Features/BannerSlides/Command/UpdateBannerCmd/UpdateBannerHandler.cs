@@ -11,32 +11,33 @@ using MediatR;
 using System.Text.Json;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.UpdateBannerCmd
 {
-    public class UpdateBannerHandler : IRequestHandler<UpdateBannerRequest, Result<bool>>
+    public class UpdateBannerHandler : IRequestHandler<UpdateBannerCommand, Result<bool>>
     {
         private readonly IBannerRepository _bannerRepository;
         private readonly IMapper _mapper;
         private readonly IColorRepository _ColorRepo;
         private readonly ITransectionRepository _transection;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IUserRepository _UserRepo;
+        private readonly IDistributedCache _cache;
         private readonly BannerImageStorage _imageStorage;
-        
+        private readonly string _cacheKey = "AllBanners";
 
-        public UpdateBannerHandler(IBannerRepository bannerRepository, IUserRepository UserRepo, IInternoEventPublisher Publisher, ITransectionRepository transection, IColorRepository ColorRepo, BannerImageStorage imageStorage, IMapper mapper)
+        public UpdateBannerHandler(IBannerRepository bannerRepository, IDistributedCache cache, IInternoEventPublisher Publisher, ITransectionRepository transection, IColorRepository ColorRepo, BannerImageStorage imageStorage, IMapper mapper)
         {
             _bannerRepository = bannerRepository;
             _transection = transection;
             _ColorRepo = ColorRepo;
             _mapper = mapper;
             _Publisher = Publisher;
-            _UserRepo = UserRepo;
+            _cache = cache;
             _imageStorage = imageStorage;
         }
 
-        public async Task<Result<bool>> Handle(UpdateBannerRequest request, CancellationToken cancellationToken)
+        public async Task<Result<bool>> Handle(UpdateBannerCommand request, CancellationToken cancellationToken)
         {
             var transection = await _transection.BeginTransactionAsync();
             if (transection == null)
@@ -104,7 +105,10 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.UpdateBannerCmd
                 var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, existing);
 
                 AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Update, nameof(BannerSlide), auditMetadata.OldValues, auditMetadata.NewValues);
-                await _Publisher.PublishAuditAsync(AuditRequest);
+                var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
+
+                var cacheTask = _cache.RemoveAsync(_cacheKey);
+                Task.WaitAll(auditTask, cacheTask);
 
                 await transection.CommitAsync();
                 return Result<bool>.Success(true);

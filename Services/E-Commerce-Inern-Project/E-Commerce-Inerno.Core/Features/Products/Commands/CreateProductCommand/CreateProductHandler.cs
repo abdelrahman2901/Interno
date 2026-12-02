@@ -3,12 +3,14 @@ using E_Commerce_Inerno.Core.Communication;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Domain.RepositoryContracts.ITransectionRepo;
+using E_Commerce_Inerno.Core.Features.Products.CacheHelper;
 using E_Commerce_Inerno.Core.RepositoryContracts.ICategoryRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IColorRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IProductRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
+using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
 
 namespace E_Commerce_Inerno.Core.Features.Products.Commands.CreateProductCommand
@@ -19,17 +21,20 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.CreateProductCommand
         private readonly ICategoryRepository _CategoryRepo;
         private readonly IColorRepository _ColorRepo;
         private readonly IMapper _Mapper;
-        private readonly ProductImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
+        private readonly IDistributedCache _cache;
         private readonly ITransectionRepository _Transection;
+        private readonly ProductImageStorage _imageStorage;
+        private readonly string _ProductsVersionKey = "Products:Version";
 
-        public CreateProductHandler(IProductRepository productRepo, IColorRepository ColorRepo, ITransectionRepository Transection, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, ProductImageStorage imageStorage, IMapper mapper)
+        public CreateProductHandler(IProductRepository productRepo, IColorRepository ColorRepo, ITransectionRepository Transection, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, IDistributedCache cache, ProductImageStorage imageStorage, IMapper mapper)
         {
             _productRepo = productRepo;
             _CategoryRepo = CategoryRepo;
             _ColorRepo = ColorRepo;
             _Publisher = Publisher;
             _Mapper = mapper;
+            _cache = cache;
             _imageStorage = imageStorage;
             _Transection = Transection;
         }
@@ -41,6 +46,7 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.CreateProductCommand
             {
                 return Result<bool>.InternalError("Failed To Initial Transetcion");
             }
+
             try
             {
                 Category? Category = await _CategoryRepo.GetCategoryById(request.CategoryID.Value);
@@ -51,7 +57,7 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.CreateProductCommand
 
                 if (request.ColorID == null)
                 {
-                    Colors color = new Colors()
+                    Colors color = new()
                     {
                         ColorID = Guid.NewGuid(),
                         ColorHexCode = request.ColorHexCode,
@@ -92,7 +98,13 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.CreateProductCommand
                 string JsonNewValues = GetProductJson(newProduct);
                 AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Create, nameof(Product), null, JsonNewValues);
 
-                await _Publisher.PublishAuditAsync(AuditRequest);
+                var productVersion = await _cache.GetStringAsync(_ProductsVersionKey);
+                var version = ProductCacheKeys.GetNewProductVersion(productVersion);
+
+                var cacheTask = _cache.SetStringAsync(_ProductsVersionKey, version.ToString());
+                var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
+
+                Task.WaitAll(cacheTask, auditTask);
 
                 await transection.CommitAsync();
                 return Result<bool>.Success(true);
