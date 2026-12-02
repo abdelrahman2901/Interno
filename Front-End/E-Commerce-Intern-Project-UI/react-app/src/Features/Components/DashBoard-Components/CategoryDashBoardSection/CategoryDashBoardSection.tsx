@@ -3,7 +3,7 @@ import { InternoMicroserviceClient, SubCategoryResponse } from "../../../../Core
 import { API, config } from "../../../../Core/Shared/API-URL";
 import { DeleteModel } from "../Shared/Model/DeleteModel";
 import AddCategoryModel from "./Model/CategoryModel";
-import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
+import { showApiErrorAlert } from "../../../../Core/Shared/getApiErrorMessage";
 import ActionBusyOverlay from "../Shared/ActionBusyOverlay";
 export default function CategoryDashBoardSection() {
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
@@ -25,7 +25,7 @@ export default function CategoryDashBoardSection() {
         SetCategories(response.data!);
       }
     } catch (err) {
-      console.error(getApiErrorMessage(err));
+      showApiErrorAlert(err);
     } finally {
       setIsBusy(false);
     }
@@ -45,7 +45,7 @@ export default function CategoryDashBoardSection() {
           SetCategories(Categoires.filter((c) => c.categoryID != CatID));
         }
       } catch (err) {
-        console.error(getApiErrorMessage(err));
+        showApiErrorAlert(err);
       } finally {
         setIsBusy(false);
       }

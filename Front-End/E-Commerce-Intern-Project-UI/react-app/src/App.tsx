@@ -1,4 +1,9 @@
-import { Route, BrowserRouter as Router, Routes, useLocation } from "react-router-dom";
+import {
+  Route,
+  BrowserRouter as Router,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import Navbar from "./Features/Components/NavBar/NavBar";
 import SmoothScroll from "./Features/Components/Shared/SmoothScroll";
 import Admin_Dashboard from "./Features/Pages/Admin-Dashboard/Admin-DashBoard-Page";
@@ -20,9 +25,9 @@ import ReturnsPage from "./Features/Pages/Static-Pages/ReturnsPage";
 import SizeGuidePage from "./Features/Pages/Static-Pages/SizeGuidePage";
 import AdminAuthGuard from "./Core/Guards/AdminAuthGuard";
 import UnAuthGuard from "./Core/Guards/UnAuthGuard";
+import AlertHost from "./Features/Components/Shared/AlertHost/AlertHost";
 import WelcomeGate from "./Features/Pages/Landing-Page/WelcomeGate";
 import LandingPage from "./Features/Pages/Landing-Page/LandingPage";
-import AlertHost from "./Features/Components/Shared/AlertHost";
 
 function AppShell() {
   const location = useLocation();
@@ -33,7 +38,7 @@ function AppShell() {
     <SmoothScroll>
       <AlertHost />
       {!isLanding && <Navbar />}
-      <div className={`bg-root${isLanding ? " bg-root--landing" : ""}`}>
+      <div className="bg-root">
         <Routes>
           <Route path="/" Component={WelcomeGate} />
           <Route path="/welcome" Component={LandingPage} />

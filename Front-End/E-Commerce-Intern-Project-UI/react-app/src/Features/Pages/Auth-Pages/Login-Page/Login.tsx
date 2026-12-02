@@ -1,7 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import "../Shared/Shared.css";
 import { useState } from "react";
-import { InternoMicroserviceClient, LoginUserCommand } from "../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
+import {
+  InternoMicroserviceClient,
+  LoginUserCommand,
+} from "../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
 import { useAuth } from "../../../../Core/Services/AuthServices/AuthProvider";
@@ -14,7 +17,6 @@ export default function LoginPage() {
   const [submitted, setSubmitted] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [apiError, setApiError] = useState("");
-  const [rememberMeChecked, setRememberMeChecked] = useState(false);
   const navigator = useNavigate();
   const { refreshUser } = useAuth();
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
@@ -48,7 +50,6 @@ export default function LoginPage() {
       if (response.isSuccess) {
         localStorage.setItem("Token", response.data?.token!);
         localStorage.setItem("RefreshToken", response.data?.refreshToken!);
-        localStorage.setItem("rememberMe", String(rememberMeChecked));
         refreshUser();
         navigator("/Home");
         return;
@@ -114,14 +115,6 @@ export default function LoginPage() {
               </div>
 
               <div className="form-options">
-                <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={rememberMeChecked}
-                    onChange={(e) => setRememberMeChecked(e.currentTarget.checked)}
-                  />
-                  Remember me
-                </label>
                 <Link to="/Home/ForgotPassword" className="forgot-link">
                   Forgot password?
                 </Link>

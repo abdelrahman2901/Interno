@@ -19,6 +19,7 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryComm
         private readonly CategoryImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
         private readonly IDistributedCache _cache;
+        private readonly string CatKey = "AllSubCategories";
 
         public CreateCategoryCmdHandler(ICategoryRepository catRepo, IDistributedCache cache, IInternoEventPublisher Publisher, CategoryImageStorage imageStorage, IMapper mapper)
         {
@@ -63,7 +64,7 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryComm
             var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
 
             // Cache the newly created category
-            string CatKey = "Categories";
+          
             var cacheTask = _cache.RemoveAsync(CatKey);
             Task.WaitAll(auditTask, cacheTask);
 

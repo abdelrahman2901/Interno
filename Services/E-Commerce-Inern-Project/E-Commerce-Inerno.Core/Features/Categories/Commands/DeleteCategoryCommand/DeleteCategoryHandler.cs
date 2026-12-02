@@ -18,10 +18,7 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.DeleteCategoryComm
         private readonly CategoryImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
         private readonly IDistributedCache _cache;
-        private readonly JsonSerializerOptions options = new JsonSerializerOptions
-        {
-           ReferenceHandler = ReferenceHandler.IgnoreCycles
-        };
+        
         public DeleteCategoryHandler(ICategoryRepository catRepo, IDistributedCache cache, IInternoEventPublisher Publisher, CategoryImageStorage imageStorage)
         {
             _CatRepo = catRepo;
@@ -59,9 +56,11 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.DeleteCategoryComm
             AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(Category), auditMetadata.OldValues, auditMetadata.NewValues);
             var publishTask= _Publisher.PublishAuditAsync(AuditRequest);
 
+            string AllCatKey = "AllSubCategories";
             string CatKey = $"Category:{Cat.CategoryID}";
             var cahceTask = _cache.RemoveAsync(CatKey);
-            Task.WaitAll(publishTask, cahceTask);
+            var cahceTask2 = _cache.RemoveAsync(AllCatKey);
+            Task.WaitAll(publishTask, cahceTask, cahceTask2);
 
             return Result<bool>.Success(result);
         }

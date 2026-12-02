@@ -1,9 +1,10 @@
 /** Placeholder fashion imagery — swap for CDN/API URLs later. Keep lists unique. */
 // "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=800&q=80",
+// "https://images.unsplash.com/photo-1539109136881-3be0616ffa4a?auto=format&fit=crop&w=800&q=80",
+// "https://images.unsplash.com/photo-1556905055-8f358a7a0472?auto=format&fit=crop&w=800&q=80",
 
 export const PRODUCT_IMAGES = [
   "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1539109136881-3be0616ffa4a?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80",
@@ -35,7 +36,6 @@ export const PRODUCT_IMAGES = [
   "https://images.unsplash.com/photo-1578932750294-f5075e85f44a?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1621184455862-c163dfb30e0f?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1556905055-8f358a7a0472?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1564584217132-2271feaeb3c5?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80",
@@ -54,6 +54,7 @@ export const PRODUCT_IMAGES = [
 ];
 
 // "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1600&q=80",
+// "https://images.unsplash.com/photo-1539109136881-3be0616ffa4a?auto=format&fit=crop&w=1600&q=80",
 export const BANNER_IMAGES = [
   "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1600&q=80",
@@ -62,7 +63,6 @@ export const BANNER_IMAGES = [
   "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1539109136881-3be0616ffa4a?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=1600&q=80",

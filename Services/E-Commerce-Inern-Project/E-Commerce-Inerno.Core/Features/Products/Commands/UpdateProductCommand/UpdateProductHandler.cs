@@ -3,6 +3,7 @@ using E_Commerce_Inerno.Core.Communication;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Domain.RepositoryContracts.ITransectionRepo;
+using E_Commerce_Inerno.Core.Features.Products.CacheHelper;
 using E_Commerce_Inerno.Core.Policies;
 using E_Commerce_Inerno.Core.RepositoryContracts.ICategoryRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IColorRepo;
@@ -11,6 +12,7 @@ using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
+using Microsoft.Extensions.Caching.Distributed;
 using Polly;
 using System.Text.Json;
 
@@ -20,26 +22,24 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand
     {
         private readonly IProductRepository _productRepo;
         private readonly ICategoryRepository _CategoryRepo;
-        private readonly IUserRepository _UserRepo;
+        private readonly IDistributedCache _cache;
         private readonly IColorRepository _ColorRepo;
         private readonly IMapper _Mapper;
-        private readonly ProductImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IAsyncPolicy _policy;
         private readonly ITransectionRepository _Transection;
-        private readonly string AuditKey = "Interno.Audit";
+        private readonly ProductImageStorage _imageStorage;
+        private readonly string _ProductsVersionKey = "Products:Version";
 
-        public UpdateProductHandler(IProductRepository productRepo, IColorRepository ColorRepo, ITransectionRepository Transection, IPollyPolicy AsyncPolicy, IUserRepository UserRepo, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, ProductImageStorage imageStorage, IMapper mapper)
+        public UpdateProductHandler(IProductRepository productRepo, IColorRepository ColorRepo, ITransectionRepository Transection,IDistributedCache cache, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, ProductImageStorage imageStorage, IMapper mapper)
         {
             _productRepo = productRepo;
             _CategoryRepo = CategoryRepo;
-            _UserRepo = UserRepo;
+            _cache= cache;
             _ColorRepo = ColorRepo;
             _Publisher = Publisher;
             _Mapper = mapper;
             _imageStorage = imageStorage;
             _Transection = Transection;
-            _policy = AsyncPolicy.GetPolicy();
         }
 
         public async Task<Result<bool>> Handle(ProductUpdateRequest request, CancellationToken cancellationToken)
@@ -49,6 +49,7 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand
             {
                 return Result<bool>.InternalError("Failed To Initial Transetcion");
             }
+
             try
             {
 
@@ -63,7 +64,7 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand
                 }
                 if (request.ColorID == null)
                 {
-                    Colors color = new Colors()
+                    Colors color = new ()
                     {
                         ColorID = Guid.NewGuid(),
                         ColorHexCode = request.ColorHexCode,
@@ -110,7 +111,11 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductCommand
                 string JsonNewValues = GetProductJson(existing);
                 AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Update, nameof(Product), JsonOldValues, JsonNewValues);
 
-                await _Publisher.PublishAuditAsync(AuditRequest);
+                var productVersion = await _cache.GetStringAsync(_ProductsVersionKey);
+                var version = ProductCacheKeys.GetNewProductVersion(productVersion);
+
+                var cacheTask = _cache.SetStringAsync(_ProductsVersionKey, version.ToString());
+                var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
 
                 await transection.CommitAsync();
                 return Result<bool>.Success(true);

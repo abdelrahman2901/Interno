@@ -16,14 +16,13 @@ namespace E_Commerce_Inerno.Core.Features.Color.Command.DeleteColorCmd
     {
         private readonly IColorRepository _colorRepo;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IUserRepository _UserRepo;
         private readonly IDistributedCache _cache;
+        private readonly string ColorsKey = "Colors";
         
 
-        public DeleteColorHandler(IColorRepository colorRepository, IDistributedCache cache, IUserRepository UserRepo, IInternoEventPublisher Publisher)
+        public DeleteColorHandler(IColorRepository colorRepository, IDistributedCache cache, IInternoEventPublisher Publisher)
         {
             _colorRepo = colorRepository;
-            _UserRepo = UserRepo;
             _Publisher = Publisher;
             _cache = cache;
         }
@@ -46,9 +45,7 @@ namespace E_Commerce_Inerno.Core.Features.Color.Command.DeleteColorCmd
             AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(Colors), auditMetadata.OldValues, auditMetadata.NewValues);
             var AuditTask= _Publisher.PublishAuditAsync(AuditRequest);
 
-            //Removing Data From Cahce
-            string ColorKey = $"Color:{color.ColorID}";
-            var cacheTask = _cache.RemoveAsync(ColorKey);
+            var cacheTask = _cache.RemoveAsync(ColorsKey);
             Task.WaitAll(AuditTask, cacheTask);
 
             return Result<bool>.Success(true);

@@ -43,7 +43,7 @@ async function refreshAccessToken(): Promise<boolean> {
     }
     return false;
   } catch (err) {
-    console.error(getApiErrorMessage(err, { notify: false }));
+    console.error(getApiErrorMessage(err));
     return false;
   }
 }

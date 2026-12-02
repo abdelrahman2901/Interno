@@ -6,6 +6,18 @@ import "lenis/dist/lenis.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
+let lenisInstance: Lenis | null = null;
+
+/** Pause document smooth-scroll (e.g. while a full-screen overlay is open). */
+export function stopLenis() {
+  lenisInstance?.stop();
+}
+
+/** Resume document smooth-scroll. */
+export function startLenis() {
+  lenisInstance?.start();
+}
+
 /**
  * Smooth scroll via Lenis, driven by GSAP's ticker and wired to ScrollTrigger.
  * Skips when prefers-reduced-motion is set.
@@ -23,6 +35,7 @@ export function useLenis(enabled = true) {
       lerp: 0.09,
       smoothWheel: true,
     });
+    lenisInstance = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -35,6 +48,7 @@ export function useLenis(enabled = true) {
     return () => {
       gsap.ticker.remove(onTick);
       lenis.destroy();
+      if (lenisInstance === lenis) lenisInstance = null;
     };
   }, [enabled]);
 }

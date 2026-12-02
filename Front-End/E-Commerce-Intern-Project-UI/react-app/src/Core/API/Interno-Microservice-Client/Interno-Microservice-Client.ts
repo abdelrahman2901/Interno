@@ -1109,6 +1109,7 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @param actorID (optional) 
      * @param title (optional) 
      * @param subtitle (optional) 
      * @param cTA (optional) 
@@ -1120,11 +1121,15 @@ export class InternoMicroserviceClient {
      * @param bannerImage (optional) 
      * @return OK
      */
-    createBanner(title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    createBanner(actorID: string | undefined, title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Banner/CreateBanner";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (actorID === null || actorID === undefined)
+            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
+        else
+            content_.append("ActorID", actorID.toString());
         if (title === null || title === undefined)
             throw new globalThis.Error("The parameter 'title' cannot be null.");
         else
@@ -1200,6 +1205,7 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @param actorID (optional) 
      * @param bannerSlideID (optional) 
      * @param title (optional) 
      * @param subtitle (optional) 
@@ -1212,11 +1218,15 @@ export class InternoMicroserviceClient {
      * @param bannerImage (optional) 
      * @return OK
      */
-    updateBanner(bannerSlideID: string | undefined, title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    updateBanner(actorID: string | undefined, bannerSlideID: string | undefined, title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Banner/UpdateBanner";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (actorID === null || actorID === undefined)
+            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
+        else
+            content_.append("ActorID", actorID.toString());
         if (bannerSlideID === null || bannerSlideID === undefined)
             throw new globalThis.Error("The parameter 'bannerSlideID' cannot be null.");
         else
@@ -1726,16 +1736,21 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @param actorID (optional) 
      * @param categoryName (optional) 
      * @param parentCategoryID (optional) 
      * @param categoryImage (optional) 
      * @return OK
      */
-    createNewCategory(categoryName: string | undefined, parentCategoryID: string | null | undefined, categoryImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<CategoryResponseResult> {
+    createNewCategory(actorID: string | undefined, categoryName: string | undefined, parentCategoryID: string | null | undefined, categoryImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<CategoryResponseResult> {
         let url_ = this.baseUrl + "/Category/CreateNewCategory";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (actorID === null || actorID === undefined)
+            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
+        else
+            content_.append("ActorID", actorID.toString());
         if (categoryName === null || categoryName === undefined)
             throw new globalThis.Error("The parameter 'categoryName' cannot be null.");
         else
@@ -1847,17 +1862,22 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @param actorID (optional) 
      * @param categoryID (optional) 
      * @param categoryName (optional) 
      * @param parentCategoryID (optional) 
      * @param categoryImage (optional) 
      * @return OK
      */
-    updateCategory(categoryID: string | undefined, categoryName: string | undefined, parentCategoryID: string | null | undefined, categoryImage: FileParameter | null | undefined, cancelToken?: CancelToken): Promise<CategoryResponseResult> {
+    updateCategory(actorID: string | undefined, categoryID: string | undefined, categoryName: string | undefined, parentCategoryID: string | null | undefined, categoryImage: FileParameter | null | undefined, cancelToken?: CancelToken): Promise<CategoryResponseResult> {
         let url_ = this.baseUrl + "/Category/UpdateCategory";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (actorID === null || actorID === undefined)
+            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
+        else
+            content_.append("ActorID", actorID.toString());
         if (categoryID === null || categoryID === undefined)
             throw new globalThis.Error("The parameter 'categoryID' cannot be null.");
         else
@@ -3345,6 +3365,7 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @param actorID (optional) 
      * @param productName (optional) 
      * @param categoryID (optional) 
      * @param price (optional) 
@@ -3357,11 +3378,15 @@ export class InternoMicroserviceClient {
      * @param productImage (optional) 
      * @return OK
      */
-    productPOST(productName: string | undefined, categoryID: string | undefined, price: number | undefined, salePrice: number | undefined, sizeID: string | undefined, colorID: string | null | undefined, colorHexCode: string | null | undefined, stock: number | undefined, active: boolean | undefined, productImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    productPOST(actorID: string | undefined, productName: string | undefined, categoryID: string | undefined, price: number | undefined, salePrice: number | undefined, sizeID: string | undefined, colorID: string | null | undefined, colorHexCode: string | null | undefined, stock: number | undefined, active: boolean | undefined, productImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Product";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (actorID === null || actorID === undefined)
+            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
+        else
+            content_.append("ActorID", actorID.toString());
         if (productName === null || productName === undefined)
             throw new globalThis.Error("The parameter 'productName' cannot be null.");
         else
@@ -3445,6 +3470,7 @@ export class InternoMicroserviceClient {
     }
 
     /**
+     * @param actorID (optional) 
      * @param productID (optional) 
      * @param productName (optional) 
      * @param categoryID (optional) 
@@ -3458,8 +3484,12 @@ export class InternoMicroserviceClient {
      * @param productImage (optional) 
      * @return OK
      */
-    productPUT(productID: string | undefined, productName: string | undefined, categoryID: string | undefined, price: number | undefined, sizeID: string | undefined, colorID: string | null | undefined, colorHexCode: string | null | undefined, salePrice: number | undefined, stock: number | undefined, active: boolean | undefined, productImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    productPUT(actorID: string | undefined, productID: string | undefined, productName: string | undefined, categoryID: string | undefined, price: number | undefined, sizeID: string | undefined, colorID: string | null | undefined, colorHexCode: string | null | undefined, salePrice: number | undefined, stock: number | undefined, active: boolean | undefined, productImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Product?";
+        if (actorID === null)
+            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
+        else if (actorID !== undefined)
+            url_ += "ActorID=" + encodeURIComponent("" + actorID) + "&";
         if (productID === null)
             throw new globalThis.Error("The parameter 'productID' cannot be null.");
         else if (productID !== undefined)
@@ -5250,6 +5280,7 @@ export class AdminOverviewResponse implements IAdminOverviewResponse {
     totalUsers?: number;
     totalOrders?: number;
     totalRevenue?: number;
+    totalProfit?: number;
     totalProducts?: number;
 
     constructor(data?: IAdminOverviewResponse) {
@@ -5266,6 +5297,7 @@ export class AdminOverviewResponse implements IAdminOverviewResponse {
             this.totalUsers = _data["totalUsers"];
             this.totalOrders = _data["totalOrders"];
             this.totalRevenue = _data["totalRevenue"];
+            this.totalProfit = _data["totalProfit"];
             this.totalProducts = _data["totalProducts"];
         }
     }
@@ -5282,6 +5314,7 @@ export class AdminOverviewResponse implements IAdminOverviewResponse {
         data["totalUsers"] = this.totalUsers;
         data["totalOrders"] = this.totalOrders;
         data["totalRevenue"] = this.totalRevenue;
+        data["totalProfit"] = this.totalProfit;
         data["totalProducts"] = this.totalProducts;
         return data;
     }
@@ -5291,6 +5324,7 @@ export interface IAdminOverviewResponse {
     totalUsers?: number;
     totalOrders?: number;
     totalRevenue?: number;
+    totalProfit?: number;
     totalProducts?: number;
 }
 

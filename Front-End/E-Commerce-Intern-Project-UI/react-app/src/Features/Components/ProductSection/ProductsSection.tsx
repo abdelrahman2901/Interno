@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { Heart, Eye, Star } from "lucide-react";
-import { ProductCardSkeleton } from "../Shared/SkeletonLoader";
+import { ProductCardSkeleton } from "../Shared/SkeletonLoader/SkeletonLoader";
 import {
   AddCartItemListRequest,
   CartDetailsResponse,
@@ -17,8 +17,6 @@ import { useAuth } from "../../../Core/Services/AuthServices/AuthProvider";
 import "./ProductSection.css";
 import { useFilterStore } from "../../../Core/Global-State-Management/Zusstand/FilterStore/FilterStore";
 import { useCartStore } from "../../../Core/Global-State-Management/Zusstand/CartStore/CartUpdateStore";
-import { takePrefetchProducts } from "../../../lib/prefetch";
-
 type ProductsSectionProps = {
   /** Home shows 8 items + explore CTA; catalog shows pagination at 12. */
   variant?: "home" | "catalog";
@@ -33,7 +31,6 @@ export default function ProductsSection({
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [Products, SetProducts] = useState<ProductDetails_vw[]>([]);
   const [_Products, SetPrivProducts] = useState<ProductDetails_vw[]>([]);
-  const [CurrentFilter, SetCurrentFilter] = useState<string>();
   const [userWishListItems, setUserWishListItems] = useState<
     WishListDetailsResponse[]
   >([]);
@@ -46,7 +43,6 @@ export default function ProductsSection({
   const [hasNextPage, setHasNextPage] = useState(false);
   const [hasPreviousPage, setHasPreviousPage] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const usedPrefetch = useRef(false);
 
   // useEffect(() => {
   //   if (filterProps) {
@@ -92,33 +88,6 @@ export default function ProductsSection({
   const loadFilter = async (page = pageNumber) => {
     setIsLoading(true);
     setLoadError("");
-
-    const canUsePrefetch =
-      isHome &&
-      page === 1 &&
-      !usedPrefetch.current &&
-      !filter.CategoryID &&
-      !filter.SubCategoryID &&
-      !filter.SizeID &&
-      !filter.ColorID &&
-      (!filter.Price || filter.Price === 0) &&
-      (!filter.Sort || filter.Sort === "All" || filter.Sort === "");
-
-    if (canUsePrefetch) {
-      const cached = takePrefetchProducts();
-      if (cached) {
-        usedPrefetch.current = true;
-        SetProducts(cached.products ?? []);
-        SetPrivProducts(cached.products ?? []);
-        setTotalPages(cached.totalPages || 1);
-        setHasNextPage(!!cached.hasNextPage);
-        setHasPreviousPage(!!cached.hasPreviousPage);
-        setPageNumber(cached.currentPage || 1);
-        setIsLoading(false);
-        return;
-      }
-    }
-
     try {
       const response = await Client.filterProducts(
         page,

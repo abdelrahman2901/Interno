@@ -1,6 +1,7 @@
 import axios from "axios";
 import { SwaggerException } from "../API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { useAlertStore } from "../Global-State-Management/Zusstand/AlertStore/AlertStore";
+import type { AlertTone } from "../Global-State-Management/Zusstand/AlertStore/AlertStore";
 
 function readServerMessage(payload: unknown): string | undefined {
   if (!payload) return undefined;
@@ -26,15 +27,8 @@ function readServerMessage(payload: unknown): string | undefined {
   return undefined;
 }
 
-export type GetApiErrorOptions = {
-  /** When true (default), also show a top-of-page toast. */
-  notify?: boolean;
-};
-
-export function getApiErrorMessage(
-  err: unknown,
-  options?: GetApiErrorOptions,
-): string {
+/** Parse an API/unknown error into a user-facing string. Does not show UI. */
+export function getApiErrorMessage(err: unknown): string {
   let status: number | undefined;
   let message: string | undefined;
 
@@ -61,18 +55,20 @@ export function getApiErrorMessage(
     message = err;
   }
 
-  const text =
-    status === 500
-      ? "Something went wrong"
-      : message?.trim() || "Something went wrong";
+  if (status === 500) return "Something went wrong";
+  return message?.trim() || "Something went wrong";
+}
 
-  if (options?.notify !== false && status !== 401) {
-    try {
-      useAlertStore.getState().push(text, "error");
-    } catch {
-      /* store may be unavailable outside React tree */
-    }
-  }
-
+/** Explicitly show a top toast for an API error. Call this only where you want an alert. */
+export function showApiErrorAlert(err: unknown, tone: AlertTone = "error") {
+  const text = getApiErrorMessage(err);
+  useAlertStore.getState().push(text, tone);
   return text;
+}
+
+/** Explicit toast with a plain message. */
+export function showAlert(message: string, tone: AlertTone = "error") {
+  const text = message?.trim();
+  if (!text) return;
+  useAlertStore.getState().push(text, tone);
 }

@@ -22,7 +22,6 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Query.GetAllBannersQ
             _mapper = mapper;
             _cache = cache;
             _options = new DistributedCacheEntryOptions().SetSlidingExpiration(TimeSpan.FromMinutes(30)).SetAbsoluteExpiration(TimeSpan.FromHours(1));
-
         }
 
         public async Task<Result<IEnumerable<BannerSlideResponse>>> Handle(GetAllBannersQuery request, CancellationToken cancellationToken)

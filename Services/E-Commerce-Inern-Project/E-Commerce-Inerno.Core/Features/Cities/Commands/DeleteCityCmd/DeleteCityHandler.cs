@@ -15,15 +15,13 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Commands.DeleteCityCmd
     public class DeleteCityHandler : IRequestHandler<DeleteCityRequest, Result<bool>>
     {
         private readonly ICityRepository _cityRepository;
-        private readonly IUserRepository _UserRepo;
         private readonly IDistributedCache _cache;
         private readonly IInternoEventPublisher _Publisher;
-        
+        private readonly string CitiesKey = "Cities";
 
-        public DeleteCityHandler(ICityRepository cityRepository, IDistributedCache cache, IUserRepository UserRepo, IInternoEventPublisher Publisher)
+        public DeleteCityHandler(ICityRepository cityRepository, IDistributedCache cache, IInternoEventPublisher Publisher)
         {
             _cityRepository = cityRepository;
-            _UserRepo = UserRepo;
             _Publisher = Publisher;
             _cache = cache;
         }
@@ -43,18 +41,12 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Commands.DeleteCityCmd
             }
 
             var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, city);
-            AuditRequest AuditRequest = new(await GetAdminID(), ActionTypeEnum.Delete, nameof(City), auditMetadata.OldValues, auditMetadata.NewValues);
-            await _Publisher.PublishAuditAsync(AuditRequest);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(City), auditMetadata.OldValues, auditMetadata.NewValues);
+            var auditTask= _Publisher.PublishAuditAsync(AuditRequest);
 
-            string CityKey = $"City:{city.CityID}";
-            await _cache.RemoveAsync(CityKey);
+            var cacheTask = _cache.RemoveAsync(CitiesKey);
+            Task.WaitAll(auditTask, cacheTask);
             return Result<bool>.Success(true);
-        }
-
-        private async Task<Guid> GetAdminID()
-        {
-            var admin = await _UserRepo.GetApplicationUserByEmail("admin@gmail.com", false);
-            return admin.UserID;
         }
     }
 }

@@ -1,14 +1,13 @@
 using E_Commerce_Inerno.Core.Communication;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Policies;
+using E_Commerce_Inerno.Core.Features.Products.CacheHelper;
 using E_Commerce_Inerno.Core.RepositoryContracts.ICategoryRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IProductRepo;
-using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
-using Polly;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace E_Commerce_Inerno.Core.Features.Products.Commands.DeleteProductCommand
 {
@@ -16,14 +15,19 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.DeleteProductCommand
     {
         private readonly IProductRepository _productRepo;
         private readonly ICategoryRepository _CategoryRepo;
-        private readonly ProductImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
+        private readonly IDistributedCache _cache;
+        private readonly ProductImageStorage _imageStorage;
 
-        public DeleteProducrHandler(IProductRepository productRepo, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, ProductImageStorage imageStorage)
+        private readonly string _ProductsVersionKey = "Products:Version";
+
+
+        public DeleteProducrHandler(IProductRepository productRepo, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, IDistributedCache cache, ProductImageStorage imageStorage)
         {
             _productRepo = productRepo;
             _CategoryRepo = CategoryRepo;
             _Publisher = Publisher;
+            _cache = cache;
             _imageStorage = imageStorage;
         }
 
@@ -53,7 +57,11 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.DeleteProductCommand
             var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, Product);
             AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(Product), auditMetadata.OldValues, auditMetadata.NewValues);
 
-            await _Publisher.PublishAuditAsync(AuditRequest);
+            var productVersion = await _cache.GetStringAsync(_ProductsVersionKey);
+            var version = ProductCacheKeys.GetNewProductVersion(productVersion);
+
+            var cacheTask = _cache.SetStringAsync(_ProductsVersionKey, version.ToString());
+            var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
 
             return Result<bool>.Success(result);
         }

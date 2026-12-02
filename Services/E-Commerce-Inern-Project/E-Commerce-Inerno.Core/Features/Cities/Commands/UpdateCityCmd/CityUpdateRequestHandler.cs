@@ -1,15 +1,12 @@
 using AutoMapper;
 using E_Commerce_Inerno.Core.Communication;
-
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.RepositoryContracts.ICityRepo;
-using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
 using Microsoft.Extensions.Caching.Distributed;
-using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 
 namespace E_Commerce_Inerno.Core.Features.Cities.Commands.UpdateCityCmd
 {
@@ -17,15 +14,13 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Commands.UpdateCityCmd
     {
         private readonly ICityRepository _cityRepository;
         private readonly IMapper _mapper;
-        private readonly IUserRepository _UserRepo;
         private readonly IDistributedCache _cache;
         private readonly IInternoEventPublisher _Publisher;
-        
+        private readonly string CitiesKey = "Cities";
 
-        public CityUpdateRequestHandler(ICityRepository cityRepository, IDistributedCache cache, IUserRepository UserRepo, IInternoEventPublisher Publisher, IMapper mapper)
+        public CityUpdateRequestHandler(ICityRepository cityRepository, IDistributedCache cache, IInternoEventPublisher Publisher, IMapper mapper)
         {
             _cityRepository = cityRepository;
-            _UserRepo = UserRepo;
             _mapper = mapper;
             _Publisher = Publisher;
             _cache = cache;
@@ -48,18 +43,13 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Commands.UpdateCityCmd
             }
 
             var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, city);
-            AuditRequest AuditRequest = new(await GetAdminID(), ActionTypeEnum.Update, nameof(City), auditMetadata.OldValues, auditMetadata.NewValues);
-            await _Publisher.PublishAuditAsync(AuditRequest);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Update, nameof(City), auditMetadata.OldValues, auditMetadata.NewValues);
 
-            string CityKey = $"City:{city.CityID}";
-            await _cache.RemoveAsync(CityKey);
+            var auditTask = _Publisher.PublishAuditAsync(AuditRequest);
+            var cacheTask = _cache.RemoveAsync(CitiesKey);
+            Task.WaitAll(auditTask, cacheTask);
+            
             return Result<bool>.Success(city.IsDeleted);
-        }
-
-        private async Task<Guid> GetAdminID()
-        {
-            var admin = await _UserRepo.GetApplicationUserByEmail("admin@gmail.com", false);
-            return admin.UserID;
         }
     }
 }
