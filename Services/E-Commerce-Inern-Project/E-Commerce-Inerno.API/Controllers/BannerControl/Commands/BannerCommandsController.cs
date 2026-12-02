@@ -26,16 +26,14 @@ namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
         public async Task<Result<bool>> CreateBanner([FromForm] CreateBannerRequest request)
         {
             var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
-            request.ActorID = UserID;
-            return await _MediatR.Send(request);
+            return await _MediatR.Send(ToCommand(request, UserID));
         }
 
         [HttpPut("[action]")]
         public async Task<Result<bool>> UpdateBanner([FromForm] UpdateBannerRequest request)
         {
             var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
-            request.ActorID = UserID;
-            return await _MediatR.Send(request);
+            return await _MediatR.Send(ToCommand(request, UserID));
         }
 
         [HttpPut("[action]/{BannerID}")]
@@ -52,5 +50,34 @@ namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
             var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
             return await _MediatR.Send(new ToggleBannerActiviationRequest(UserID, BannerID));
         }
+
+        private static CreateBannerCommand ToCommand(CreateBannerRequest request, Guid actorID) => new()
+        {
+            ActorID = actorID,
+            Title = request.Title,
+            Subtitle = request.Subtitle,
+            CTA = request.CTA,
+            BackgroundColorID = request.BackgroundColorID,
+            BackgroundColorHex = request.BackgroundColorHex,
+            AccentColorID = request.AccentColorID,
+            AccentColorHex = request.AccentColorHex,
+            Label = request.Label,
+            BannerImage = request.BannerImage
+        };
+
+        private static UpdateBannerCommand ToCommand(UpdateBannerRequest request, Guid actorID) => new()
+        {
+            ActorID = actorID,
+            BannerSlideID = request.BannerSlideID,
+            Title = request.Title,
+            Subtitle = request.Subtitle,
+            CTA = request.CTA,
+            BackgroundColorID = request.BackgroundColorID,
+            BackgroundColorHex = request.BackgroundColorHex,
+            AccentColorID = request.AccentColorID,
+            AccentColorHex = request.AccentColorHex,
+            Label = request.Label,
+            BannerImage = request.BannerImage
+        };
     }
 }

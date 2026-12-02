@@ -6,10 +6,11 @@ using System.Text.Json.Serialization;
 
 namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.CreateBannerCmd
 {
-    public class CreateBannerRequest : IRequest<Result<bool>>
+    public class CreateBannerCommand : IRequest<Result<bool>>
     {
         [JsonIgnore]
         public Guid ActorID { get; set; }
+
         public string Title { get; set; }
         public string Subtitle { get; set; }
         public string CTA { get; set; }

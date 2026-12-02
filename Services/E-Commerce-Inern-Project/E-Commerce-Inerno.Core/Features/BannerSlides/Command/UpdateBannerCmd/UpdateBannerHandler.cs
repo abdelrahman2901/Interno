@@ -15,7 +15,7 @@ using Microsoft.Extensions.Caching.Distributed;
 
 namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.UpdateBannerCmd
 {
-    public class UpdateBannerHandler : IRequestHandler<UpdateBannerRequest, Result<bool>>
+    public class UpdateBannerHandler : IRequestHandler<UpdateBannerCommand, Result<bool>>
     {
         private readonly IBannerRepository _bannerRepository;
         private readonly IMapper _mapper;
@@ -37,7 +37,7 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.UpdateBannerCmd
             _imageStorage = imageStorage;
         }
 
-        public async Task<Result<bool>> Handle(UpdateBannerRequest request, CancellationToken cancellationToken)
+        public async Task<Result<bool>> Handle(UpdateBannerCommand request, CancellationToken cancellationToken)
         {
             var transection = await _transection.BeginTransactionAsync();
             if (transection == null)

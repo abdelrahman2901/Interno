@@ -23,12 +23,11 @@ namespace E_Commerce_Inerno.API.Controllers.CategoryControl.Commands
         }
 
         [HttpPost("[action]")]
-        public async Task<Result<CategoryResponse>> CreateNewCategory([FromForm] CategoryRequest Request)
+        public async Task<Result<CategoryResponse>> CreateNewCategory([FromForm] CreateCategoryRequest Request)
         {
             Guid ActorID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
-            Request.ActorID = ActorID;
 
-            return await _mediator.Send(Request);
+            return await _mediator.Send(ToCommand(Request, ActorID));
         }
 
         [HttpPut("[action]/{CategoryID}")]
@@ -43,9 +42,25 @@ namespace E_Commerce_Inerno.API.Controllers.CategoryControl.Commands
         public async Task<Result<CategoryResponse>> UpdateCategory([FromForm] UpdateCategoryRequest Request)
         {
             Guid ActorID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
-            Request.ActorID = ActorID;
 
-            return await _mediator.Send(Request);
+            return await _mediator.Send(ToCommand(Request, ActorID));
         }
+
+        private static CreateCategoryCommand ToCommand(CreateCategoryRequest request, Guid actorID) => new()
+        {
+            ActorID = actorID,
+            CategoryName = request.CategoryName,
+            ParentCategoryID = request.ParentCategoryID,
+            CategoryImage = request.CategoryImage
+        };
+
+        private static UpdateCategoryCommand ToCommand(UpdateCategoryRequest request, Guid actorID) => new()
+        {
+            ActorID = actorID,
+            CategoryID = request.CategoryID,
+            CategoryName = request.CategoryName,
+            ParentCategoryID = request.ParentCategoryID,
+            CategoryImage = request.CategoryImage
+        };
     }
 }

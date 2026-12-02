@@ -12,7 +12,7 @@ using Microsoft.Extensions.Caching.Distributed;
 
 namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.CreateBannerCmd
 {
-    public class CreateBannerHandler : IRequestHandler<CreateBannerRequest, Result<bool>>
+    public class CreateBannerHandler : IRequestHandler<CreateBannerCommand, Result<bool>>
     {
         private readonly IBannerRepository _bannerRepository;
         private readonly IColorRepository _ColorRepo;
@@ -34,7 +34,7 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.CreateBannerCmd
             _imageStorage = imageStorage;
         }
 
-        public async Task<Result<bool>> Handle(CreateBannerRequest request, CancellationToken cancellationToken)
+        public async Task<Result<bool>> Handle(CreateBannerCommand request, CancellationToken cancellationToken)
         {
             var transection = await _transection.BeginTransactionAsync();
             if (transection == null)

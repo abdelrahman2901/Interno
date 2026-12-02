@@ -1109,7 +1109,6 @@ export class InternoMicroserviceClient {
     }
 
     /**
-     * @param actorID (optional) 
      * @param title (optional) 
      * @param subtitle (optional) 
      * @param cTA (optional) 
@@ -1121,15 +1120,11 @@ export class InternoMicroserviceClient {
      * @param bannerImage (optional) 
      * @return OK
      */
-    createBanner(actorID: string | undefined, title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    createBanner(title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Banner/CreateBanner";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
-        if (actorID === null || actorID === undefined)
-            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
-        else
-            content_.append("ActorID", actorID.toString());
         if (title === null || title === undefined)
             throw new globalThis.Error("The parameter 'title' cannot be null.");
         else
@@ -1205,7 +1200,6 @@ export class InternoMicroserviceClient {
     }
 
     /**
-     * @param actorID (optional) 
      * @param bannerSlideID (optional) 
      * @param title (optional) 
      * @param subtitle (optional) 
@@ -1218,15 +1212,11 @@ export class InternoMicroserviceClient {
      * @param bannerImage (optional) 
      * @return OK
      */
-    updateBanner(actorID: string | undefined, bannerSlideID: string | undefined, title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    updateBanner(bannerSlideID: string | undefined, title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Banner/UpdateBanner";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
-        if (actorID === null || actorID === undefined)
-            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
-        else
-            content_.append("ActorID", actorID.toString());
         if (bannerSlideID === null || bannerSlideID === undefined)
             throw new globalThis.Error("The parameter 'bannerSlideID' cannot be null.");
         else
@@ -1736,21 +1726,16 @@ export class InternoMicroserviceClient {
     }
 
     /**
-     * @param actorID (optional) 
      * @param categoryName (optional) 
      * @param parentCategoryID (optional) 
      * @param categoryImage (optional) 
      * @return OK
      */
-    createNewCategory(actorID: string | undefined, categoryName: string | undefined, parentCategoryID: string | null | undefined, categoryImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<CategoryResponseResult> {
+    createNewCategory(categoryName: string | undefined, parentCategoryID: string | null | undefined, categoryImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<CategoryResponseResult> {
         let url_ = this.baseUrl + "/Category/CreateNewCategory";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
-        if (actorID === null || actorID === undefined)
-            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
-        else
-            content_.append("ActorID", actorID.toString());
         if (categoryName === null || categoryName === undefined)
             throw new globalThis.Error("The parameter 'categoryName' cannot be null.");
         else
@@ -1862,22 +1847,17 @@ export class InternoMicroserviceClient {
     }
 
     /**
-     * @param actorID (optional) 
      * @param categoryID (optional) 
      * @param categoryName (optional) 
      * @param parentCategoryID (optional) 
      * @param categoryImage (optional) 
      * @return OK
      */
-    updateCategory(actorID: string | undefined, categoryID: string | undefined, categoryName: string | undefined, parentCategoryID: string | null | undefined, categoryImage: FileParameter | null | undefined, cancelToken?: CancelToken): Promise<CategoryResponseResult> {
+    updateCategory(categoryID: string | undefined, categoryName: string | undefined, parentCategoryID: string | null | undefined, categoryImage: FileParameter | null | undefined, cancelToken?: CancelToken): Promise<CategoryResponseResult> {
         let url_ = this.baseUrl + "/Category/UpdateCategory";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
-        if (actorID === null || actorID === undefined)
-            throw new globalThis.Error("The parameter 'actorID' cannot be null.");
-        else
-            content_.append("ActorID", actorID.toString());
         if (categoryID === null || categoryID === undefined)
             throw new globalThis.Error("The parameter 'categoryID' cannot be null.");
         else

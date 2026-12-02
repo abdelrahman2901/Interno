@@ -12,7 +12,7 @@ using System.Text.Json;
 
 namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryCommad
 {
-    public class CreateCategoryCmdHandler : IRequestHandler<CategoryRequest, Result<CategoryResponse>>
+    public class CreateCategoryCmdHandler : IRequestHandler<CreateCategoryCommand, Result<CategoryResponse>>
     {
         private readonly ICategoryRepository _CatRepo;
         private readonly IMapper _Mapper;
@@ -30,7 +30,7 @@ namespace E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryComm
             _cache = cache;
         }
 
-        public async Task<Result<CategoryResponse>> Handle(CategoryRequest request, CancellationToken cancellationToken)
+        public async Task<Result<CategoryResponse>> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
         {
             if (await _CatRepo.IsCategoryExistsByName(request.CategoryName))
             {
