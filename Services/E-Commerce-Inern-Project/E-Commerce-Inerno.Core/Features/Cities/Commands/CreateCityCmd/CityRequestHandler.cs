@@ -47,7 +47,7 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Commands.CreateCityCmd
                 return Result<bool>.InternalError("Failed to save Changes for city.");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<City>(city);
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(city);
             AuditRequest AuditRequest = new(await GetAdminID(), ActionTypeEnum.Create, nameof(City), null, JsonNewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 

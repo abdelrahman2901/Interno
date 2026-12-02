@@ -4,6 +4,7 @@ import { API, config } from "../../../../../Core/Shared/API-URL";
 import DeleteCityModel from "./Models/DeleteCityMode";
 import Add_UpdateCityModel from "./Models/Add_UpdateCityModel";
 import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
 type props = {
   citiesProps: CityResponse[];
   areaProps: AreaResponse[];
@@ -16,6 +17,7 @@ export default function CityComponent({ citiesProps, areaProps }: props) {
   const [isOpenModel, setIsOpenModel] = useState<boolean>(false);
   const [isDeletingCity, setIsDeletingCity] = useState<boolean>(false);
   const [selectedCityID, setSelectedCityID] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
   useEffect(() => {
     if (cities.length === 0) {
       setCities(citiesProps);
@@ -26,6 +28,7 @@ export default function CityComponent({ citiesProps, areaProps }: props) {
   }, [areaProps, citiesProps]);
 
   const loadCities = async () => {
+    setIsBusy(true);
     try {
       const response = await Client.getAllCities();
       if (response.isSuccess) {
@@ -33,6 +36,8 @@ export default function CityComponent({ citiesProps, areaProps }: props) {
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
   function extractCityID(CityID: string) {
@@ -46,14 +51,17 @@ export default function CityComponent({ citiesProps, areaProps }: props) {
     setIsOpenModel(true);
   }
   async function DeleteCity() {
+    setIsBusy(true);
     try {
       const response = await Client.deleteCity(selectedCityID!);
       if (response.isSuccess) {
         setIsDeletingCity(false);
-        loadCities();
+        await loadCities();
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   }
 
@@ -81,10 +89,15 @@ export default function CityComponent({ citiesProps, areaProps }: props) {
 
   return (
     <>
-      <main className="main-content">
+      <main className="main-content dashboard-busy-host">
+        <ActionBusyOverlay show={isBusy} label="Processing…" />
         <header className="top-header">
           <h2>Cities Management</h2>
-          <button className="btn-primary" onClick={toggleAdd_UpdateModel}>
+          <button
+            className="btn-primary"
+            onClick={toggleAdd_UpdateModel}
+            disabled={isBusy}
+          >
             + Add New City
           </button>
         </header>

@@ -18,6 +18,7 @@ export default function Add_UpdateAreaModel({
   onFormSuccess,
 }: props) {
   const [shippingCost, setShippignCost] = useState<number>(0);
+  const [isSaving, setIsSaving] = useState(false);
 
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [area, setArea] = useState<AreaResponse>(new AreaResponse());
@@ -75,54 +76,58 @@ export default function Add_UpdateAreaModel({
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setShippignCost(Number(form.get("ShippingCost") as string));
+    setIsSaving(true);
 
-    if (areaID) //update
-    {
-      const updateAreaRequest = new AreaUpdateRequest({
-        areaID: areaID!,
-        areaName: form.get("areaName") as string,
-        cityID: form.get("cityID") as string,
-      });
-
-      const isAreaUpdated = await updateArea_fn(updateAreaRequest);
-
-      if (shippingCost !== 0 && isAreaUpdated) {
-        const updateShippingRequest = new UpdateShippingCostRequest({
-          areaID: areaID,
-          shippingCost: shippingCost,
-          isDeleted: false,
-          shippingCostID: shippingCostID!,
-        });
-
-        try {
-          console.log(updateShippingRequest);
-          const response = await Client.updateShippingCost(updateShippingRequest);
-          if (response.isSuccess) {
-            onFormSuccess();
-          }
-        } catch (err) {
-          console.error(getApiErrorMessage(err));
-        }
-      }
-    } else //add new
-    {
-      try {
-        const areaRequest = new AreaRequest({
+    try {
+      if (areaID) {
+        const updateAreaRequest = new AreaUpdateRequest({
+          areaID: areaID!,
           areaName: form.get("areaName") as string,
           cityID: form.get("cityID") as string,
         });
-        const shippingREquest = await addArea_fn(areaRequest);
+
+        const isAreaUpdated = await updateArea_fn(updateAreaRequest);
+
+        if (shippingCost !== 0 && isAreaUpdated) {
+          const updateShippingRequest = new UpdateShippingCostRequest({
+            areaID: areaID,
+            shippingCost: shippingCost,
+            isDeleted: false,
+            shippingCostID: shippingCostID!,
+          });
+
+          try {
+            const response = await Client.updateShippingCost(
+              updateShippingRequest,
+            );
+            if (response.isSuccess) {
+              onFormSuccess();
+            }
+          } catch (err) {
+            console.error(getApiErrorMessage(err));
+          }
+        }
+      } else {
         try {
-          const response = await Client.shippingCostsPOST(shippingREquest!);
-          if (response.isSuccess) {
-            onFormSuccess();
+          const areaRequest = new AreaRequest({
+            areaName: form.get("areaName") as string,
+            cityID: form.get("cityID") as string,
+          });
+          const shippingREquest = await addArea_fn(areaRequest);
+          try {
+            const response = await Client.shippingCostsPOST(shippingREquest!);
+            if (response.isSuccess) {
+              onFormSuccess();
+            }
+          } catch (err) {
+            console.error(getApiErrorMessage(err));
           }
         } catch (err) {
           console.error(getApiErrorMessage(err));
         }
-      } catch (err) {
-        console.error(getApiErrorMessage(err));
       }
+    } finally {
+      setIsSaving(false);
     }
   }
   return (
@@ -197,8 +202,8 @@ export default function Add_UpdateAreaModel({
               <button type="button" className="btn-secondary" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn-primary">
-                Save Area
+              <button type="submit" className="btn-primary" disabled={isSaving}>
+                {isSaving ? "Saving…" : "Save Area"}
               </button>
             </div>
           </form>

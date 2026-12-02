@@ -5,6 +5,7 @@ using E_Commerce_Interno.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace E_Commerce_Inerno.API.Controllers.ProductControl.Commands
 {
@@ -23,19 +24,24 @@ namespace E_Commerce_Inerno.API.Controllers.ProductControl.Commands
         [HttpPost]
         public async Task<Result<bool>> CreateNewProduct([FromForm] ProductRequest Request)
         {
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            Request.ActorID = UserID;
             return await _mediator.Send(Request);
         }
 
         [HttpPut]
         public async Task<Result<bool>> UpdateProduct(ProductUpdateRequest Request)
         {
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            Request.ActorID = UserID;
             return await _mediator.Send(Request);
         }
 
         [HttpDelete("{ProductID}")]
         public async Task<Result<bool>> DeleteProduct(Guid ProductID)
         {
-            return await _mediator.Send(new DeleteProductCmd(ProductID));
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            return await _mediator.Send(new DeleteProductCmd(UserID, ProductID));
         }
     }
 }

@@ -36,7 +36,7 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Command.UpdateOrderCmd
             {
                 return Result<bool>.NotFound("Order Wasnt Found.");
             }
-            string JsonOldValues = JsonSerializer.Serialize<Order>(order);
+            var auditSnapshot = AuditMetadataBuilder.Capture(order);
             _mapper.Map(request, order);
 
             if (!await _ordersRepository.SaveChanges())
@@ -44,8 +44,8 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Command.UpdateOrderCmd
                 return Result<bool>.InternalError("Failed To SaveChanges.");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<Order>(order);
-            AuditRequest AuditRequest = new(order.UserID, ActionTypeEnum.Update, nameof(Order), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, order);
+            AuditRequest AuditRequest = new(order.UserID, ActionTypeEnum.Update, nameof(Order), auditMetadata.OldValues, auditMetadata.NewValues);
 
             await _policy.ExecuteAsync(async () =>
             {

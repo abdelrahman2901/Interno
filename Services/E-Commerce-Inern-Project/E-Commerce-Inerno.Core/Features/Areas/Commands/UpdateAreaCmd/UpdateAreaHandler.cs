@@ -38,21 +38,21 @@ namespace E_Commerce_Inerno.Core.Features.Areas.Commands.UpdateAreaCmd
             {
                 return Result<bool>.NotFound("Area with the given id does not exist.");
             }
+            var auditSnapshot = AuditMetadataBuilder.Capture(area);
             _mapper.Map(request, area);
             if (!await _areaRepository.SaveChanges())
             {
                 return Result<bool>.InternalError("Failed to update Area.");
             }
 
-            string jsonOldValue = JsonSerializer.Serialize<Area>(area);
-            _mapper.Map(request, area);
-            string jsonNewValue = JsonSerializer.Serialize<Area>(area);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, area);
 
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Update, nameof(Area), jsonOldValue, jsonNewValue);
-            await _Publisher.PublishAuditAsync(AuditRequest);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Update, nameof(Area), auditMetadata.OldValues, auditMetadata.NewValues);
+            var publishTask = _Publisher.PublishAuditAsync(AuditRequest);
 
             //Removing value from Caching
-            await _cache.RemoveAsync($"Area:{request.AreaID}");
+            var cacheTask = _cache.RemoveAsync($"Area:{request.AreaID}");
+            Task.WaitAll(publishTask, cacheTask);
 
             return Result<bool>.Success(area.IsDeleted);
         }

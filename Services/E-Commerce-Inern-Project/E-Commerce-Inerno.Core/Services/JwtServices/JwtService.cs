@@ -27,14 +27,20 @@ namespace E_Commerce_Inerno.Core.Services.JwtServices
 
         public async Task<AuthTokenResponse> CreateJwtToken(ApplicationUser user)
         {
+            bool isDocker = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true";
+            bool IsDev = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development";
+            var jwtKey = _configuration["JWT:Key"];
+            var issuer = IsDev ? (isDocker ? _configuration["JWT:Docker_Issuer"] : _configuration["JWT:Https_Issuer"]) : _configuration["JWT:Issuer"];
+            var audience = _configuration["JWT:Audience"];
             DateTime TokenExpireTime = DateTime.UtcNow.AddMinutes(int.Parse(_configuration["JWT:ExpireTime"]));
-            var roles = (await _RolesRepo.GetRolesAsync(user));
+            var roles = await _RolesRepo.GetRolesAsync(user);
 
             var TokenClaim = new List<Claim>
             {
             new (JwtRegisteredClaimNames.Sub, user.UserID.ToString()),
             new (JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new (JwtRegisteredClaimNames.Iat,DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
+            new (ClaimTypes.NameIdentifier, user.UserID.ToString()),
             new (ClaimTypes.Name, user.PersonName),
             new (ClaimTypes.Email, user.Email),
             };
@@ -45,22 +51,15 @@ namespace E_Commerce_Inerno.Core.Services.JwtServices
             }
 
 
-            SymmetricSecurityKey securityKey = new(Encoding.UTF8.GetBytes(_configuration["JWT:Key"]));
+            SymmetricSecurityKey securityKey = new(Encoding.UTF8.GetBytes(jwtKey));
 
             SigningCredentials Credentials = new(securityKey, SecurityAlgorithms.HmacSha256);
 
-            JwtSecurityToken JwtToken = new JwtSecurityToken(
-               issuer: _configuration["JWT:Issuer"],
-               audience: _configuration["JWT:Audience"]
-               , claims: TokenClaim,
-               signingCredentials: Credentials,
-               expires: TokenExpireTime);
+            JwtSecurityToken JwtToken = new JwtSecurityToken(issuer: issuer, audience: audience, claims: TokenClaim, signingCredentials: Credentials, expires: TokenExpireTime);
 
             JwtSecurityTokenHandler handler = new();
             string Token = handler.WriteToken(JwtToken);
 
-            double RefreshTokenExpirationDays = double.Parse(_configuration["JWT:RefreshToken:ExpireTime"]);
-            DateTime RefreshTokenExipireTime = DateTime.UtcNow.AddDays(RefreshTokenExpirationDays);
 
             return new AuthTokenResponse
             {
@@ -70,23 +69,23 @@ namespace E_Commerce_Inerno.Core.Services.JwtServices
                 Token = Token,
                 Expiration = TokenExpireTime,
                 RefreshToken = GenerateRefreshToken(),
-                RefreshTokenExpirationDateTime = RefreshTokenExipireTime
+                RefreshTokenExpirationDateTime = DateTime.UtcNow.AddDays(double.Parse(_configuration["JWT:RefreshToken:ExpireTime"]))
             };
         }
 
-        public Result<ClaimsPrincipal?> GetPrincipalFromJwtToken(string? token)
+        public Result<ClaimsPrincipal?> GetPrincipalFromJwtToken(string? token,string jwtKey,string issuer,string audience)
         {
             TokenValidationParameters validators = new TokenValidationParameters()
             {
                 ValidateIssuer = true,
-                ValidIssuer = _configuration["JWT:Issuer"],
+                ValidIssuer = issuer,
                 ValidateAudience = true,
-                ValidAudience = _configuration["JWT:Audience"],
+                ValidAudience = audience,
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Key"])),
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
                 ValidateLifetime = false,
                 RoleClaimType = ClaimTypes.Role,
-
+                NameClaimType = ClaimTypes.NameIdentifier,
             };
 
             JwtSecurityTokenHandler handler = new();
@@ -94,7 +93,7 @@ namespace E_Commerce_Inerno.Core.Services.JwtServices
 
             if (securityToken is not JwtSecurityToken jwtSecurityToken || !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
             {
-                Result<ClaimsPrincipal?>.BadRequest("invalid token");
+               return Result<ClaimsPrincipal?>.BadRequest("invalid token");
             }
 
             return Result<ClaimsPrincipal?>.Success(principal);

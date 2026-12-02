@@ -35,15 +35,15 @@ namespace E_Commerce_Inerno.Core.Features.Cities.Commands.DeleteCityCmd
             {
                 return Result<bool>.NotFound("City with the given id does not exist.");
             }
-            string JsonOldValues = JsonSerializer.Serialize<City>(city);
+            var auditSnapshot = AuditMetadataBuilder.Capture(city);
             city.IsDeleted = true;
             if (!await _cityRepository.SaveChanges())
             {
                 return Result<bool>.InternalError("Failed to delete city.");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<City>(city);
-            AuditRequest AuditRequest = new(await GetAdminID(), ActionTypeEnum.Delete, nameof(City), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, city);
+            AuditRequest AuditRequest = new(await GetAdminID(), ActionTypeEnum.Delete, nameof(City), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             string CityKey = $"City:{city.CityID}";

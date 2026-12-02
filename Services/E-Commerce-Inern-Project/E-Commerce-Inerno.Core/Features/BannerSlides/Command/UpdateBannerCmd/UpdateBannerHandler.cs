@@ -51,7 +51,7 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.UpdateBannerCmd
                     return Result<bool>.NotFound("Banner Wasnt Found");
                 }
 
-                string JsonOldValues = JsonSerializer.Serialize<BannerSlide>(existing);
+                var auditSnapshot = AuditMetadataBuilder.Capture(existing);
 
                 if (request.AccentColorID == null || request.BackgroundColorID == null)
                 {
@@ -101,9 +101,9 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.UpdateBannerCmd
                 {
                     return Result<bool>.InternalError("Failed To SaveChanges");
                 }
-                string JsonNewValues = JsonSerializer.Serialize<BannerSlide>(existing);
+                var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, existing);
 
-                AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Update, nameof(BannerSlide), JsonOldValues, JsonNewValues);
+                AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Update, nameof(BannerSlide), auditMetadata.OldValues, auditMetadata.NewValues);
                 await _Publisher.PublishAuditAsync(AuditRequest);
 
                 await transection.CommitAsync();

@@ -88,7 +88,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser
                     return Result<AuthTokenResponse>.InternalError("Failed To Save Changes For User Cart");
                 }
 
-                string JsonNewValues = JsonSerializer.Serialize<ApplicationUser>(user);
+                string JsonNewValues = AuditMetadataBuilder.BuildCreate(user);
                 AuditRequest Request = new(user.UserID, ActionTypeEnum.Register, nameof(ApplicationUser), null, JsonNewValues);
 
                 await _policy.ExecuteAsync(async () =>

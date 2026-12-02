@@ -6,9 +6,11 @@ using E_Commerce_Interno.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
 {
+    [Authorize(Roles = "Admin")]
     [Route("api/Banner")]
     [ApiController]
     public class BannerCommandsController : ControllerBase
@@ -21,31 +23,34 @@ namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
         }
 
         [HttpPost("[action]")]
-        [Authorize(Roles = "Admin")]
         public async Task<Result<bool>> CreateBanner([FromForm] CreateBannerRequest request)
         {
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            request.ActorID = UserID;
             return await _MediatR.Send(request);
         }
 
         [HttpPut("[action]")]
-        [Authorize(Roles = "Admin")]
         public async Task<Result<bool>> UpdateBanner([FromForm] UpdateBannerRequest request)
         {
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            request.ActorID = UserID;
             return await _MediatR.Send(request);
         }
 
         [HttpPut("[action]/{BannerID}")]
-        [Authorize(Roles = "Admin")]
         public async Task<Result<bool>> DeleteBanner(Guid BannerID)
         {
-            return await _MediatR.Send(new DeleteBannerRequest(BannerID));
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            return await _MediatR.Send(new DeleteBannerRequest(UserID, BannerID));
         }
 
         [HttpPut("[action]/{BannerID}")]
-        [Authorize(Roles = "Admin")]
         public async Task<Result<bool>> ToggleBannerActiviation(Guid BannerID)
         {
-            return await _MediatR.Send(new ToggleBannerActiviationRequest(BannerID));
+            var UserID = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            return await _MediatR.Send(new ToggleBannerActiviationRequest(UserID, BannerID));
         }
     }
 }

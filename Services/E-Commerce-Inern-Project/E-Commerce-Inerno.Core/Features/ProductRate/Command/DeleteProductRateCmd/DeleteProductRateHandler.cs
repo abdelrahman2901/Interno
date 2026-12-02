@@ -29,14 +29,14 @@ namespace E_Commerce_Inerno.Core.Features.ProductRate.Command.DeleteProductRateC
             {
                 return Result<bool>.NotFound("Rate Wasnt Found");
             }
-            string JsonOldValues = JsonSerializer.Serialize<ProductRates>(rate);
+            var auditSnapshot = AuditMetadataBuilder.Capture(rate);
             rate.IsDeleted = true;
             if (!await _ProductRatesRepo.SaveChanges())
             {
                 return Result<bool>.InternalError("Failed To SaveChanges");
             }
-            string JsonNewValues = JsonSerializer.Serialize<ProductRates>(rate);
-            AuditRequest AuditRequest = new(rate.UserID, ActionTypeEnum.Delete, nameof(ProductRates), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, rate);
+            AuditRequest AuditRequest = new(rate.UserID, ActionTypeEnum.Delete, nameof(ProductRates), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
             return Result<bool>.Success(rate.IsDeleted);
         }

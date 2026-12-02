@@ -52,7 +52,7 @@ namespace E_Commerce_Inerno.Core.Features.CartItem.Commands.AddCartItemListCmd
             {
                 return Result<bool>.InternalError("Failed to Save Changes");
             }
-            string JsonNewValues = JsonSerializer.Serialize<List<CartItems>>(items);
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(items);
 
             AuditRequest AuditRequest = new(request.UserID, ActionTypeEnum.Create, nameof(CartItems), null, JsonNewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);

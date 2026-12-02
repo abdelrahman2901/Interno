@@ -89,7 +89,7 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Command.CreateOrderCmd
                     return Result<OrderResponse>.InternalError("Failed TO Save Product Changes For Stock");
                 }
 
-                string JsonNewValues = JsonSerializer.Serialize<Order>(order);
+                string JsonNewValues = AuditMetadataBuilder.BuildCreate(order);
                 AuditRequest AuditRequest = new(order.UserID, ActionTypeEnum.Create, nameof(Order), null, JsonNewValues);
                 CreateNotificationRequest NotifeRequeset = new(order.UserID, "Order Created Successfully ");
                 await _policy.ExecuteAsync(async () =>
@@ -135,7 +135,7 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Command.CreateOrderCmd
                 return Result<bool>.InternalError("Failed To Add Order Items");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<List<OrderItems>>(orderItems);
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(orderItems);
             AuditRequest AuditRequest = new(UserID, ActionTypeEnum.Create, nameof(OrderItems), null, JsonNewValues);
 
             await _policy.ExecuteAsync(async () =>
@@ -150,7 +150,7 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Command.CreateOrderCmd
 
         private async Task<bool> DeleteCartItems(IEnumerable<CartItems> cartItems, Guid UserID)
         {
-            string JsonOldValues = JsonSerializer.Serialize<IEnumerable<CartItems>>(cartItems);
+            var auditSnapshot = AuditMetadataBuilder.Capture(cartItems);
             foreach (var item in cartItems)
             {
                 item.IsDeleted = true;
@@ -159,8 +159,8 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Command.CreateOrderCmd
             {
                 return false;
             }
-            string JsonNewValues = JsonSerializer.Serialize<IEnumerable<CartItems>>(cartItems);
-            AuditRequest AuditRequest = new(UserID, ActionTypeEnum.Delete, nameof(CartItems), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, cartItems);
+            AuditRequest AuditRequest = new(UserID, ActionTypeEnum.Delete, nameof(CartItems), auditMetadata.OldValues, auditMetadata.NewValues);
 
             await _policy.ExecuteAsync(async () =>
             {

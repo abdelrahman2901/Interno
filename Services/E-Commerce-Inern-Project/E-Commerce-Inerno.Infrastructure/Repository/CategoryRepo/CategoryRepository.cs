@@ -16,40 +16,6 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.CategoryRepo
             _logger = logger;
         }
 
-        public async Task<bool> IsCategoryExistsByName(string CategoryName)
-        {
-            try
-            {
-                return await _context.Category.AnyAsync(s => s.CategoryName == CategoryName && !s.IsDeleted);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("Error Occured At IsCategoryExistsByName Exception: {message}", ex.Message);
-                if (ex.InnerException != null)
-                {
-                    _logger.LogError("Error Occured At IsCategoryExistsByName InnerException: {message}", ex.InnerException.Message);
-                }
-                return false;
-            }
-        }
-
-        public async Task<bool> IsCategoryExistsByID(Guid? CategoryID)
-        {
-            try
-            {
-                return await _context.Category.AnyAsync(s => s.CategoryID == CategoryID);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("Error Occured While Checking If cat exists by id Exception: {message}", ex.Message);
-                if (ex.InnerException != null)
-                {
-                    _logger.LogError("Error Occured While X InnerException: {message}", ex.InnerException.Message);
-                }
-
-                return false;
-            }
-        }
 
         public async Task<IEnumerable<Category>> GetAllCategories()
         {
@@ -103,14 +69,19 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.CategoryRepo
             }
         }
 
-
+        public async Task<bool> SoftDeleteCategoryHierarchy(Guid categoryId, CancellationToken cancellationToken)
+        {
+            return (await _context.Category
+                 .Where(c => c.CategoryID == categoryId || c.ParentCategoryID == categoryId)
+                 .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.IsDeleted, true),cancellationToken)) > 0;
+        }
 
         public async Task<Category?> GetCategoryByIdIncludingSubCat(Guid? CatID)
         {
             try
             {
 
-                return await _context.Category.Include("ParentCategory").Include("SubCategories").FirstOrDefaultAsync(c => c.CategoryID == CatID);
+                return await _context.Category.AsNoTracking().Include("ParentCategory").Include("SubCategories").FirstOrDefaultAsync(c => c.CategoryID == CatID);
             }
             catch (Exception ex)
             {
@@ -141,6 +112,40 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.CategoryRepo
             }
         }
 
+        public async Task<bool> IsCategoryExistsByName(string CategoryName)
+        {
+            try
+            {
+                return await _context.Category.AnyAsync(s => s.CategoryName == CategoryName && !s.IsDeleted);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error Occured At IsCategoryExistsByName Exception: {message}", ex.Message);
+                if (ex.InnerException != null)
+                {
+                    _logger.LogError("Error Occured At IsCategoryExistsByName InnerException: {message}", ex.InnerException.Message);
+                }
+                return false;
+            }
+        }
+
+        public async Task<bool> IsCategoryExistsByID(Guid? CategoryID)
+        {
+            try
+            {
+                return await _context.Category.AnyAsync(s => s.CategoryID == CategoryID);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error Occured While Checking If cat exists by id Exception: {message}", ex.Message);
+                if (ex.InnerException != null)
+                {
+                    _logger.LogError("Error Occured While X InnerException: {message}", ex.InnerException.Message);
+                }
+
+                return false;
+            }
+        }
 
         public async Task<bool> SaveChanges()
         {
@@ -158,6 +163,5 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.CategoryRepo
                 return false;
             }
         }
-
     }
 }

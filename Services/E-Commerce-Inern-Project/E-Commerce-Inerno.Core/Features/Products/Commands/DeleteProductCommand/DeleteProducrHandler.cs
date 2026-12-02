@@ -1,6 +1,7 @@
-using E_Commerce_Inerno.Core.Policies;
 using E_Commerce_Inerno.Core.Communication;
-
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
+using E_Commerce_Inerno.Core.Policies;
 using E_Commerce_Inerno.Core.RepositoryContracts.ICategoryRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IProductRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
@@ -8,9 +9,6 @@ using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
 using Polly;
-using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 
 namespace E_Commerce_Inerno.Core.Features.Products.Commands.DeleteProductCommand
 {
@@ -18,20 +16,15 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.DeleteProductCommand
     {
         private readonly IProductRepository _productRepo;
         private readonly ICategoryRepository _CategoryRepo;
-        private readonly IUserRepository _UserRepo;
         private readonly ProductImageStorage _imageStorage;
         private readonly IInternoEventPublisher _Publisher;
-        private readonly IAsyncPolicy _policy;
-        private readonly string AuditKey = "Interno.Audit";
 
-        public DeleteProducrHandler(IProductRepository productRepo, IPollyPolicy AsyncPolicy, IUserRepository UserRepo, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, ProductImageStorage imageStorage)
+        public DeleteProducrHandler(IProductRepository productRepo, ICategoryRepository CategoryRepo, IInternoEventPublisher Publisher, ProductImageStorage imageStorage)
         {
             _productRepo = productRepo;
             _CategoryRepo = CategoryRepo;
-            _UserRepo = UserRepo;
             _Publisher = Publisher;
             _imageStorage = imageStorage;
-            _policy = AsyncPolicy.GetPolicy();
         }
 
         public async Task<Result<bool>> Handle(DeleteProductCmd request, CancellationToken cancellationToken)
@@ -43,7 +36,7 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.DeleteProductCommand
             {
                 return Result<bool>.NotFound("Product Doesnt Exists");
             }
-            string JsonOldValues = JsonSerializer.Serialize<Product>(Product);
+            var auditSnapshot = AuditMetadataBuilder.Capture(Product);
             Product.IsDeleted = true;
 
             bool result = await _productRepo.SaveChanges();
@@ -57,13 +50,10 @@ namespace E_Commerce_Inerno.Core.Features.Products.Commands.DeleteProductCommand
                 return Result<bool>.InternalError("Failed To Delete Image");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<Product>(Product);
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Delete, nameof(Product), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, Product);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(Product), auditMetadata.OldValues, auditMetadata.NewValues);
 
-            await _policy.ExecuteAsync(async () =>
-            {
-                await _Publisher.PublishAuditAsync(AuditRequest);
-            });
+            await _Publisher.PublishAuditAsync(AuditRequest);
 
             return Result<bool>.Success(result);
         }

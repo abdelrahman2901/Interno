@@ -35,6 +35,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.DeleteUser
             {
                 return Result<bool>.NotFound("User not found");
             }
+            var auditSnapshot = AuditMetadataBuilder.Capture(User);
             User.IsDeleted = true;
 
             if (!await _AuthRepo.SaveChanges())
@@ -42,7 +43,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.DeleteUser
                 return Result<bool>.InternalError("Failed to delete user");
             }
 
-            string JsonOldValues = JsonSerializer.Serialize<ApplicationUser>(User);
+            string JsonOldValues = AuditMetadataBuilder.BuildFromSnapshot(auditSnapshot);
             AuditRequest Request = new(User.UserID, ActionTypeEnum.Delete, nameof(ApplicationUser), JsonOldValues, null);
 
             await _policy.ExecuteAsync(async () =>

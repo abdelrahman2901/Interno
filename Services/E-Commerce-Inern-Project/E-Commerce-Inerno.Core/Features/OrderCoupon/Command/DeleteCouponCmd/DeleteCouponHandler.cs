@@ -1,13 +1,11 @@
 using E_Commerce_Inerno.Core.Communication;
-
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.RepositoryContracts.IOrderCouponRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
-using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 
 namespace E_Commerce_Inerno.Core.Features.OrderCoupon.Command.DeleteCouponCmd
 {
@@ -16,7 +14,7 @@ namespace E_Commerce_Inerno.Core.Features.OrderCoupon.Command.DeleteCouponCmd
         private readonly IOrderCouponRepository _orderCouponRepository;
         private readonly IInternoEventPublisher _Publisher;
         private readonly IUserRepository _UserRepo;
-        
+
 
         public DeleteCouponHandler(IOrderCouponRepository orderCouponRepository, IUserRepository UserRepo, IInternoEventPublisher Publisher)
         {
@@ -32,15 +30,17 @@ namespace E_Commerce_Inerno.Core.Features.OrderCoupon.Command.DeleteCouponCmd
             {
                 return Result<bool>.NotFound("Coupon Wasnt Found.");
             }
-            string JsonOldValues = JsonSerializer.Serialize<OrderCoupons>(Coupon);
+            var auditSnapshot = AuditMetadataBuilder.Capture(Coupon);
+            
             Coupon.IsDeleted = true;
+
             if (!await _orderCouponRepository.SaveChanges())
             {
                 return Result<bool>.InternalError("Failed To SaevChanges");
             }
 
-            string JsonNewValues = JsonSerializer.Serialize<OrderCoupons>(Coupon);
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Delete, nameof(OrderCoupons), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, Coupon);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(OrderCoupons), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             return Result<bool>.Success(Coupon.IsDeleted);

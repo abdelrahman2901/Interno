@@ -1,15 +1,14 @@
 using AutoMapper;
 using E_Commerce_Inerno.Core.Communication;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.RepositoryContracts.IAreaRepo;
-using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.DTO.AreaDTO;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
 using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
-using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 
 namespace E_Commerce_Inerno.Core.Features.Areas.Commands.CreateAreaCmd
 {
@@ -17,17 +16,15 @@ namespace E_Commerce_Inerno.Core.Features.Areas.Commands.CreateAreaCmd
     {
         private readonly IAreaRepository _areaRepository;
         private readonly IMapper _mapper;
-        private readonly IUserRepository _UserRepo;
         private readonly IInternoEventPublisher _Publisher;
         private readonly IDistributedCache _cache;
-        
 
-        public CreateAreaHandler(IAreaRepository areaRepository, IDistributedCache cache, IMapper mapper, IUserRepository UserRepo, IInternoEventPublisher Publisher)
+
+        public CreateAreaHandler(IAreaRepository areaRepository, IDistributedCache cache, IMapper mapper, IInternoEventPublisher Publisher)
         {
             _areaRepository = areaRepository;
             _mapper = mapper;
             _Publisher = Publisher;
-            _UserRepo = UserRepo;
             _cache = cache;
         }
 
@@ -50,8 +47,8 @@ namespace E_Commerce_Inerno.Core.Features.Areas.Commands.CreateAreaCmd
                 return Result<AreaResponse>.InternalError("Failed to Save Changes.");
             }
 
-            string jsonNewValues = JsonSerializer.Serialize<Area>(newArea);
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Create, nameof(Area), null, jsonNewValues);
+            string jsonNewValues = AuditMetadataBuilder.BuildCreate(newArea);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Create, nameof(Area), null, jsonNewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             //Inserting value to Caching

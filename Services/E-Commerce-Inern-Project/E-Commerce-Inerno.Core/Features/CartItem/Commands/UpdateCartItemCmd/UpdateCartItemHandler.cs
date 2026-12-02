@@ -36,7 +36,7 @@ namespace E_Commerce_Inerno.Core.Features.CartItem.Commands.UpdateCartItemCmd
             {
                 return Result<CartItemResponse>.NotFound("Item Wasnt Found");
             }
-            string JsonOldValues = JsonSerializer.Serialize<CartItemResponse>(_mapper.Map<CartItemResponse>(item));
+            var auditSnapshot = AuditMetadataBuilder.Capture(_mapper.Map<CartItemResponse>(item));
 
             Product? product = await _ProductRepo.GetProductByID(item.ProductID, false);
             if (product == null)
@@ -60,9 +60,9 @@ namespace E_Commerce_Inerno.Core.Features.CartItem.Commands.UpdateCartItemCmd
             {
                 return Result<CartItemResponse>.InternalError("Failed to Save Changes");
             }
-            string JsonNewValues = JsonSerializer.Serialize<CartItemResponse>(_mapper.Map<CartItemResponse>(item));
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, _mapper.Map<CartItemResponse>(item));
 
-            AuditRequest AuditRequest = new(item.Cart.UserID, ActionTypeEnum.Update, nameof(CartItemResponse), JsonOldValues, JsonNewValues);
+            AuditRequest AuditRequest = new(item.Cart.UserID, ActionTypeEnum.Update, nameof(CartItemResponse), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 
             return Result<CartItemResponse>.Success(_mapper.Map<CartItemResponse>(item));

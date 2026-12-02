@@ -4,6 +4,7 @@ import { API, config } from "../../../../../Core/Shared/API-URL";
 import Add_UpdateCouponModel from "./Models/Add_UpdateCouponModel";
 import DeleteCouponModel from "./Models/DeleteCouponModel";
 import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
 export default function CouponsComponent() {
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [_coupons, setPrivCoupons] = useState<OrderCouponResponse[]>([]);
@@ -14,7 +15,11 @@ export default function CouponsComponent() {
   const [selectedCouponID, setSelectedCouponID] = useState<string | null>(null);
   const [isOpenModal, setIsOpenModal] = useState<boolean>(false);
   const [isDeletingCoupon, setIsDeletingCoupon] = useState<boolean>(false);
+  const [isBusy, setIsBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState("Processing…");
   const loadCoupons = async () => {
+    setBusyLabel("Loading coupons…");
+    setIsBusy(true);
     try {
       const response = await Client.orderCouponGET();
       if (response.isSuccess) {
@@ -23,16 +28,22 @@ export default function CouponsComponent() {
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
   const DeleteCoupon = async () => {
+    setBusyLabel("Deleting coupon…");
+    setIsBusy(true);
     try {
       const response = await Client.deleteCoupon(selectedCouponID!);
       if (response.isSuccess) {
-        loadCoupons();
+        await loadCoupons();
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
 
@@ -60,15 +71,17 @@ export default function CouponsComponent() {
     loadCoupons();
   }
   async function ToggleCouponActivation(CouponID: string) {
-    console.log(CouponID);
-
+    setBusyLabel("Updating coupon…");
+    setIsBusy(true);
     try {
       const response = await Client.updateCouponActivation(CouponID);
       if (response.isSuccess) {
-        loadCoupons();
+        await loadCoupons();
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   }
   function EditCoupon(couponID: string) {
@@ -100,10 +113,15 @@ export default function CouponsComponent() {
   }
   return (
     <>
-      <main className="main-content">
+      <main className="main-content dashboard-busy-host">
+        <ActionBusyOverlay show={isBusy} label={busyLabel} />
         <header className="top-header">
           <h2>Coupons Management</h2>
-          <button className="btn-primary" onClick={toggleModal}>
+          <button
+            className="btn-primary"
+            onClick={toggleModal}
+            disabled={isBusy}
+          >
             + Add New Coupon
           </button>
         </header>

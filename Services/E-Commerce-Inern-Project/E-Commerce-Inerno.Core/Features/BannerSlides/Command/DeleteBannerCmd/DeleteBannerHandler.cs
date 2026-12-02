@@ -45,7 +45,7 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.DeleteBannerCmd
                     return Result<bool>.NotFound("Banner Wasnt Found");
                 }
 
-                string JsonNewValues = JsonSerializer.Serialize<BannerSlide>(existing);
+                var auditSnapshot = AuditMetadataBuilder.Capture(existing);
                 existing.IsDeleted = true;
 
                 if (!_imageStorage.DeleteImage(Path.Combine(_imageStorage.CurrentDir, existing.ImageUrl)))
@@ -57,8 +57,8 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.DeleteBannerCmd
                     return Result<bool>.InternalError("Failed To SaveChanges");
                 }
 
-                string JsonOldValues = JsonSerializer.Serialize<BannerSlide>(existing);
-                AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Delete, nameof(BannerSlide), JsonOldValues, JsonNewValues);
+                var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, existing);
+                AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(BannerSlide), auditMetadata.OldValues, auditMetadata.NewValues);
                 await _Publisher.PublishAuditAsync(AuditRequest);
 
                 await transection.CommitAsync();

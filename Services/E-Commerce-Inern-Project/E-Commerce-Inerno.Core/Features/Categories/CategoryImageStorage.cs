@@ -62,9 +62,10 @@ namespace E_Commerce_Inerno.Core.Features.Categories
             string path = Path.Combine(CurrentDir, image);
             if (!File.Exists(path))
             {
-                _logger.LogError("Image Doesnt Exists");
-                return false;
+                _logger.LogInformation("Image Doesnt Exists, could be deleted.");
+                return true;
             }
+
             try
             {
                 File.Delete(path);

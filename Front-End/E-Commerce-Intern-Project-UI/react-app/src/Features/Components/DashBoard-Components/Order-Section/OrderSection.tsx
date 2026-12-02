@@ -5,6 +5,7 @@ import "./OrderSection.css";
 import OrderDetailsModal from "./Modals/OrderDetails";
 import { filterType } from "../../../../Core/Types/filterType";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../Shared/ActionBusyOverlay";
 const PAGE_SIZE = 10;
 const PAGE_WINDOW = 5;
 
@@ -21,8 +22,12 @@ export default function OrderSection() {
   const [totalCount, setTotalCount] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [hasPreviousPage, setHasPreviousPage] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState("Processing…");
 
   const laodOrders = async (page = pageNumber) => {
+    setBusyLabel("Loading orders…");
+    setIsBusy(true);
     try {
       const response = await Client.getAllOrders(page, PAGE_SIZE);
       if (response.isSuccess && response.data) {
@@ -42,6 +47,8 @@ export default function OrderSection() {
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
 
@@ -94,6 +101,8 @@ export default function OrderSection() {
   }
 
   async function markAction(MarkAs: filterType) {
+    setBusyLabel("Updating order…");
+    setIsBusy(true);
     try {
       const response = await Client.updateOrderStatus(
         new UpdateOrderStatusRequest({
@@ -102,15 +111,18 @@ export default function OrderSection() {
         }),
       );
       if (response.isSuccess) {
-        laodOrders();
+        await laodOrders();
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   }
   return (
     <>
-      <main className="main-content">
+      <main className="main-content dashboard-busy-host">
+        <ActionBusyOverlay show={isBusy} label={busyLabel} />
         <header className="top-header">
           <h2>Orders Management</h2>
           <div className="header-actions">

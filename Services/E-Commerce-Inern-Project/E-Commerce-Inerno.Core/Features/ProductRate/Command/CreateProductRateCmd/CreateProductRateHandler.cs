@@ -1,6 +1,5 @@
 using AutoMapper;
 using E_Commerce_Inerno.Core.Domain.RepositoryContracts.ITransectionRepo;
-using E_Commerce_Inerno.Core.Features.Products.Commands.UpdateProductRatingCommand;
 using E_Commerce_Inerno.Core.Communication;
 
 using E_Commerce_Inerno.Core.RepositoryContracts.IProductRatesRepo;
@@ -17,18 +16,16 @@ namespace E_Commerce_Inerno.Core.Features.ProductRate.Command.CreateProductRateC
     {
         private readonly IProductRatesRepository _ProductRatesRepo;
         private readonly ITransectionRepository _transection;
-        private readonly IMediator _mediator;
         private readonly IMapper _mapper;
         private readonly IInternoEventPublisher _Publisher;
         
 
-        public CreateProductRateHandler(IProductRatesRepository productRatesRepo, IInternoEventPublisher Publisher, ITransectionRepository transection, IMediator mediator, IMapper mapper)
+        public CreateProductRateHandler(IProductRatesRepository productRatesRepo, IInternoEventPublisher Publisher, ITransectionRepository transection, IMapper mapper)
         {
             _ProductRatesRepo = productRatesRepo;
             _mapper = mapper;
             _Publisher = Publisher;
             _transection = transection;
-            _mediator = mediator;
         }
 
         public async Task<Result<bool>> Handle(CreateProductRateRequest request, CancellationToken cancellationToken)
@@ -61,16 +58,7 @@ namespace E_Commerce_Inerno.Core.Features.ProductRate.Command.CreateProductRateC
                     return Result<bool>.InternalError("Failed To SaveChanges");
                 }
 
-                foreach (var rate in NewRates)
-                {
-                    UpdateProductRatingRequest UpdateRatingrequest = new(rate.ProductID, rate.Rating);
-                    var updateResult = await _mediator.Send(UpdateRatingrequest, cancellationToken);
-                    if (!updateResult.IsSuccess)
-                    {
-                        return Result<bool>.InternalError("SomeThing Went Wrong While Updateing product Rating ,Check Logs");
-                    }
-                }
-                string JsonNewValues = JsonSerializer.Serialize<IEnumerable<ProductRates>>(NewRatesEntities);
+                string JsonNewValues = AuditMetadataBuilder.BuildCreate(NewRatesEntities);
                 AuditRequest AuditRequest = new(NewRates.FirstOrDefault().UserID, ActionTypeEnum.Create, nameof(ProductRates), null, JsonNewValues);
                 await _Publisher.PublishAuditAsync(AuditRequest);
 

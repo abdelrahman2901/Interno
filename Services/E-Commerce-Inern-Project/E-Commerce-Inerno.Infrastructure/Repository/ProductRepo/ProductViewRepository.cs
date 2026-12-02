@@ -82,20 +82,23 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.ProductRepo
               .Skip((pageNumber - 1) * pageSize)
               .Take(pageSize)
               .Select(p => new ProductRaw
-            {
-                ProductID = p.ProductID,
-                CategoryName = p.Category.CategoryName,
-                ParentCategoryName = p.Category.ParentCategoryID != null ? p.Category.ParentCategory.CategoryName : null,
-                ProductName = p.ProductName,
-                Price = p.Price,
-                SalePrice = p.SalePrice,
-                Stock = p.Stock,
-                RatingCount = p.ProductRates.Count(r => !r.IsDeleted),
-                AvgRating = p.ProductRates.Where(r => !r.IsDeleted).Select(r => (double?)r.Rating).Average() ?? 0,
-                SizeName = p.Size.SizeName,
-                ColorName = p.Color.ColorName ?? p.Color.ColorHexCode,
-                ProductImageUrl = p.ProductImageUrl,
-            }).ToListAsync(cancellationToken);
+              {
+                  ProductID = p.ProductID,
+                  CategoryName = p.Category.CategoryName,
+                  ParentCategoryName = p.Category.ParentCategoryID != null ? p.Category.ParentCategory.CategoryName : null,
+                  ProductName = p.ProductName,
+                  Price = p.Price,
+                  SalePrice = p.SalePrice,
+                  Stock = p.Stock,
+                  RatingCount = p.ProductRates.Count(r => !r.IsDeleted),
+                  AvgRating = p.ProductRates.Where(r => !r.IsDeleted).Select(r => (double?)r.Rating).Average() ?? 0,
+                  SizeName = p.Size.SizeName,
+                  ColorName = p.Color.ColorName ?? p.Color.ColorHexCode,
+                  ProductImageUrl = p.ProductImageUrl,
+              })
+              .OrderByDescending(r => r.RatingCount)
+              .ThenByDescending(r => r.AvgRating)
+              .ToListAsync(cancellationToken);
 
             var total = await query.CountAsync(cancellationToken);
 
@@ -158,6 +161,11 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.ProductRepo
                 "new" => query.OrderByDescending(p => p.CreatedAt),
                 _ => query.OrderByDescending(p => p.CreatedAt)
             };
+        }
+
+        public IQueryable<Product> GetProductsQuery(CancellationToken cancellationToken)
+        {
+            return _context.Product.AsNoTracking().Where(p => !p.IsDeleted);
         }
     }
 }

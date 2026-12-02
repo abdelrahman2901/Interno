@@ -16,6 +16,7 @@ export default function Add_UpdateCityModel({
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [city, setCity] = useState<CityResponse>(new CityResponse());
   const [error, setError] = useState<string>("");
+  const [isSaving, setIsSaving] = useState(false);
   const loadCityDetails = async () => {
     try {
       const response = await Client.cities(cityIDProps!);
@@ -63,11 +64,16 @@ export default function Add_UpdateCityModel({
       console.error(getApiErrorMessage(err));
     }
   }
-  function SaveCity() {
-    if (cityIDProps) {
-      updateCity();
-    } else {
-      addNewCity();
+  async function SaveCity() {
+    setIsSaving(true);
+    try {
+      if (cityIDProps) {
+        await updateCity();
+      } else {
+        await addNewCity();
+      }
+    } finally {
+      setIsSaving(false);
     }
   }
   return (
@@ -107,8 +113,13 @@ export default function Add_UpdateCityModel({
               >
                 Cancel
               </button>
-              <button type="button" className="btn-primary" onClick={SaveCity}>
-                Save City
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={SaveCity}
+                disabled={isSaving}
+              >
+                {isSaving ? "Saving…" : "Save City"}
               </button>
             </div>
           </form>

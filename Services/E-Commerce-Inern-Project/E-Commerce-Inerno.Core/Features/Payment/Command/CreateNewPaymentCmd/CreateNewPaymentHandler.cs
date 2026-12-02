@@ -44,7 +44,7 @@ namespace E_Commerce_Inerno.Core.Features.Payment.Command.CreateNewPaymentCmd
             {
                 return Result<PaymentResponse>.InternalError("Failed To Save Changes.");
             }
-            string JsonNewValues = JsonSerializer.Serialize(newPayment);
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(newPayment);
             AuditRequest AuditRequest = new(request.UserID, ActionTypeEnum.Create, nameof(Payments), null, JsonNewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 

@@ -35,20 +35,21 @@ namespace E_Commerce_Inerno.Core.Features.Color.Command.DeleteColorCmd
             {
                 return Result<bool>.NotFound("Color not found.");
             }
-            string JsonOldValues = JsonSerializer.Serialize<Colors>(color);
+            var auditSnapshot = AuditMetadataBuilder.Capture(color);
             color.IsDeleted = true;
             if (!await _colorRepo.SaveChanges())
             {
                 return Result<bool>.InternalError("Failed to delete color.");
             }
-            string JsonNewValues = JsonSerializer.Serialize<Colors>(color);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, color);
 
-            AuditRequest AuditRequest = new(await _UserRepo.GetAdminID(), ActionTypeEnum.Delete, nameof(Colors), JsonOldValues, JsonNewValues);
-            await _Publisher.PublishAuditAsync(AuditRequest);
+            AuditRequest AuditRequest = new(request.ActorID, ActionTypeEnum.Delete, nameof(Colors), auditMetadata.OldValues, auditMetadata.NewValues);
+            var AuditTask= _Publisher.PublishAuditAsync(AuditRequest);
 
             //Removing Data From Cahce
             string ColorKey = $"Color:{color.ColorID}";
-            await _cache.RemoveAsync(ColorKey);
+            var cacheTask = _cache.RemoveAsync(ColorKey);
+            Task.WaitAll(AuditTask, cacheTask);
 
             return Result<bool>.Success(true);
         }

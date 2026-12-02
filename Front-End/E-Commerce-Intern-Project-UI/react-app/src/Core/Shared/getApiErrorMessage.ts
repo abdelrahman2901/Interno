@@ -1,5 +1,6 @@
 import axios from "axios";
 import { SwaggerException } from "../API/Interno-Microservice-Client/Interno-Microservice-Client";
+import { useAlertStore } from "../Global-State-Management/Zusstand/AlertStore/AlertStore";
 
 function readServerMessage(payload: unknown): string | undefined {
   if (!payload) return undefined;
@@ -25,7 +26,15 @@ function readServerMessage(payload: unknown): string | undefined {
   return undefined;
 }
 
-export function getApiErrorMessage(err: unknown): string {
+export type GetApiErrorOptions = {
+  /** When true (default), also show a top-of-page toast. */
+  notify?: boolean;
+};
+
+export function getApiErrorMessage(
+  err: unknown,
+  options?: GetApiErrorOptions,
+): string {
   let status: number | undefined;
   let message: string | undefined;
 
@@ -52,6 +61,18 @@ export function getApiErrorMessage(err: unknown): string {
     message = err;
   }
 
-  if (status === 500) return "Something went wrong";
-  return message?.trim() || "Something went wrong";
+  const text =
+    status === 500
+      ? "Something went wrong"
+      : message?.trim() || "Something went wrong";
+
+  if (options?.notify !== false && status !== 401) {
+    try {
+      useAlertStore.getState().push(text, "error");
+    } catch {
+      /* store may be unavailable outside React tree */
+    }
+  }
+
+  return text;
 }

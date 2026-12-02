@@ -1,3 +1,16 @@
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 .bg-root {
   background: rgb(250, 249, 247);
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.bg-root--landing {
+  background: transparent;
 }

@@ -36,7 +36,7 @@ namespace E_Commerce_Inerno.Core.Features.Addresses.Commands.DeleteAddressCmd
                 return Result<bool>.InternalError("Failed To Save Changes");
 
             }
-            string json = JsonSerializer.Serialize<Address>(result);
+            string json = AuditMetadataBuilder.BuildDelete(result);
             AuditRequest auditRequest = new(result.UserID, ActionTypeEnum.Delete, nameof(Address), json, null);
             await _Publisher.PublishAuditAsync(auditRequest);
 

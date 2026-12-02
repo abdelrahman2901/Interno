@@ -1,7 +1,6 @@
 using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Inerno.Infrastructure.ApplicationDbContext;
 using E_Commerce_Interno.Domain.Entity;
-using E_Commerce_Interno.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -133,10 +132,10 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.UserRepo
             }
         }
 
-        public async Task<Guid> GetAdminID()
-        {
-            return await _context.ApplicationUser.AsNoTracking().Where(r => r.Roles.Any(r => r.Role.RoleEnumID == RolesEnum.Admin)).Select(r => r.UserID).FirstOrDefaultAsync();
-        }
+        //public async Task<Guid> GetAdminID()
+        //{
+        //    return await _context.ApplicationUser.AsNoTracking().Where(r => r.Roles.Any(r => r.Role.RoleEnumID == RolesEnum.Admin)).Select(r => r.UserID).FirstOrDefaultAsync();
+        //}
 
         public IQueryable<ApplicationUser> GetApplicationUserQueryByID(Guid? userid)
         {

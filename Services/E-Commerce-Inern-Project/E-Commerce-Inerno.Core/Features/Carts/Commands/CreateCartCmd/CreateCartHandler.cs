@@ -35,7 +35,7 @@ namespace E_Commerce_Inerno.Core.Features.Carts.Commands.CreateCartCmd
             {
                 return Result<bool>.InternalError("Failed To Add Cart");
             }
-            string JsonNewValues = JsonSerializer.Serialize<Cart>(cart);
+            string JsonNewValues = AuditMetadataBuilder.BuildCreate(cart);
             AuditRequest AuditRequest = new(request.UserID, ActionTypeEnum.Create, nameof(Cart), null, JsonNewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
 

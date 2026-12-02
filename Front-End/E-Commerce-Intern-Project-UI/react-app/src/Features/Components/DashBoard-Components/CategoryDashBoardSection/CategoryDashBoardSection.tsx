@@ -4,6 +4,7 @@ import { API, config } from "../../../../Core/Shared/API-URL";
 import { DeleteModel } from "../Shared/Model/DeleteModel";
 import AddCategoryModel from "./Model/CategoryModel";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../Shared/ActionBusyOverlay";
 export default function CategoryDashBoardSection() {
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [Categoires, SetCategories] = useState<SubCategoryResponse[]>([]);
@@ -12,8 +13,12 @@ export default function CategoryDashBoardSection() {
   const [isAddUpdateCat, SetisAddUpdateCat] = useState(false);
   const [isDeletingCat, SetDeletingCat] = useState(false);
   const [CurrentCatToDelete, SetCurrentCatToDelete] = useState("");
+  const [isBusy, setIsBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState("Processing…");
 
   const loadCats = async () => {
+    setBusyLabel("Loading categories…");
+    setIsBusy(true);
     try {
       const response = await Client.getCategoriesWithSubCat();
       if(response.isSuccess && response.data){
@@ -21,6 +26,8 @@ export default function CategoryDashBoardSection() {
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
 
@@ -29,9 +36,9 @@ export default function CategoryDashBoardSection() {
   }, []);
 
   function DeleteCategory(CatID: string) {
-    console.log("deleting cat");
-
     const DeleteCat = async () => {
+      setBusyLabel("Deleting category…");
+      setIsBusy(true);
       try {
         const response = await Client.deleteCategory(CatID);
         if (response.data) {
@@ -39,6 +46,8 @@ export default function CategoryDashBoardSection() {
         }
       } catch (err) {
         console.error(getApiErrorMessage(err));
+      } finally {
+        setIsBusy(false);
       }
     };
     DeleteCat();
@@ -78,12 +87,15 @@ export default function CategoryDashBoardSection() {
   }
   return (
     <>
+      <div className="dashboard-busy-host">
+      <ActionBusyOverlay show={isBusy} label={busyLabel} />
       <div className="section-header">
         <h3>Manage Categories</h3>
         <button
           className="btn-primary"
           id="addCategoryBtn"
           onClick={() => AddCat()}
+          disabled={isBusy}
         >
           + Add Category
         </button>
@@ -188,6 +200,7 @@ export default function CategoryDashBoardSection() {
         />
       )}
       {isDeletingCat && <DeleteModel onDeleteConfirm={OnDeleteCategoryEvent} />}
+      </div>
     </>
   );
 }

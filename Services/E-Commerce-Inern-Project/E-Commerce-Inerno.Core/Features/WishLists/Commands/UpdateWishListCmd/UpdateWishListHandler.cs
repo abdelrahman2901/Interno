@@ -33,15 +33,15 @@ namespace E_Commerce_Inerno.Core.Features.WishLists.Commands.UpdateWishListCmd
             {
                 return Result<WishListResponse>.NotFound("WishList Wasnt Found");
             }
-            string JsonOldValues = JsonSerializer.Serialize<WishList>(result);
+            var auditSnapshot = AuditMetadataBuilder.Capture(result);
             _mapper.Map(request, result);
 
             if (!await _WishListRepo.SaveChanges())
             {
                 return Result<WishListResponse>.InternalError("Failed To SaveCHanges");
             }
-            string JsonNewValues = JsonSerializer.Serialize<WishList>(result);
-            AuditRequest AuditRequest = new(result.UserID, ActionTypeEnum.Update, nameof(WishList), JsonOldValues, JsonNewValues);
+            var auditMetadata = AuditMetadataBuilder.BuildUpdate(auditSnapshot, result);
+            AuditRequest AuditRequest = new(result.UserID, ActionTypeEnum.Update, nameof(WishList), auditMetadata.OldValues, auditMetadata.NewValues);
             await _Publisher.PublishAuditAsync(AuditRequest);
             return Result<WishListResponse>.Success(_mapper.Map<WishListResponse>(result));
         }

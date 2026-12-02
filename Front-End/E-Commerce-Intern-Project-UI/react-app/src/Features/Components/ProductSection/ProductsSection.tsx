@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { Heart, Eye, Star } from "lucide-react";
 import { ProductCardSkeleton } from "../Shared/SkeletonLoader";
@@ -14,16 +15,20 @@ import { API, config, getProductImageUrl } from "../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../Core/Shared/getApiErrorMessage";
 import { useAuth } from "../../../Core/Services/AuthServices/AuthProvider";
 import "./ProductSection.css";
-import { CategoryfilterType } from "../../../Core/Types/CategoryFIlterTypes";
 import { useFilterStore } from "../../../Core/Global-State-Management/Zusstand/FilterStore/FilterStore";
 import { useCartStore } from "../../../Core/Global-State-Management/Zusstand/CartStore/CartUpdateStore";
-// type props = {
-//   filterProps: CategoryfilterType | null;
-// };
+import { takePrefetchProducts } from "../../../lib/prefetch";
 
-const PAGE_SIZE = 12;
+type ProductsSectionProps = {
+  /** Home shows 8 items + explore CTA; catalog shows pagination at 12. */
+  variant?: "home" | "catalog";
+};
 
-export default function ProductsSection() {
+export default function ProductsSection({
+  variant = "catalog",
+}: ProductsSectionProps) {
+  const isHome = variant === "home";
+  const PAGE_SIZE = isHome ? 8 : 12;
   const { user } = useAuth();
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [Products, SetProducts] = useState<ProductDetails_vw[]>([]);
@@ -41,6 +46,7 @@ export default function ProductsSection() {
   const [hasNextPage, setHasNextPage] = useState(false);
   const [hasPreviousPage, setHasPreviousPage] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const usedPrefetch = useRef(false);
 
   // useEffect(() => {
   //   if (filterProps) {
@@ -86,9 +92,34 @@ export default function ProductsSection() {
   const loadFilter = async (page = pageNumber) => {
     setIsLoading(true);
     setLoadError("");
-    
+
+    const canUsePrefetch =
+      isHome &&
+      page === 1 &&
+      !usedPrefetch.current &&
+      !filter.CategoryID &&
+      !filter.SubCategoryID &&
+      !filter.SizeID &&
+      !filter.ColorID &&
+      (!filter.Price || filter.Price === 0) &&
+      (!filter.Sort || filter.Sort === "All" || filter.Sort === "");
+
+    if (canUsePrefetch) {
+      const cached = takePrefetchProducts();
+      if (cached) {
+        usedPrefetch.current = true;
+        SetProducts(cached.products ?? []);
+        SetPrivProducts(cached.products ?? []);
+        setTotalPages(cached.totalPages || 1);
+        setHasNextPage(!!cached.hasNextPage);
+        setHasPreviousPage(!!cached.hasPreviousPage);
+        setPageNumber(cached.currentPage || 1);
+        setIsLoading(false);
+        return;
+      }
+    }
+
     try {
-      console.log("request sent");
       const response = await Client.filterProducts(
         page,
         PAGE_SIZE,
@@ -148,11 +179,9 @@ export default function ProductsSection() {
     }
   }
   function CalculateSalePerc(product: ProductDetails_vw) {
-    return (
-      ((product.salePrice ?? 0) / (product.price ?? 1)) * 100 -
-      100 +
-      100
-    ).toFixed(2);
+    const salePerc = (
+      ((product.price ?? 1) - (product.salePrice ?? 0)) /(product.price ?? 1) * 100 ).toFixed(2);
+    return Math.round(Number(salePerc));
   }
 
   async function addItem(productID: string) {
@@ -292,7 +321,7 @@ export default function ProductsSection() {
           </div>
         )}
       </div>
-      {totalPages > 1 && Products.length > 0 && (
+      {!isHome && totalPages > 1 && Products.length > 0 && (
         <div className="pagination">
           <button
             type="button"
@@ -350,6 +379,16 @@ export default function ProductsSection() {
           >
             Next
           </button>
+        </div>
+      )}
+      {isHome && !isLoading && Products.length > 0 && (
+        <div className="home-explore-more">
+          <Link
+            to="/Home/Products?Category=All&SubCategory=All&Price=0&Size=All&Color=All"
+            className="explore-more-btn"
+          >
+            Explore more products →
+          </Link>
         </div>
       )}
     </>

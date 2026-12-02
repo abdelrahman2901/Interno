@@ -24,6 +24,9 @@ namespace E_Commerce_Inerno.API.Controllers.OrderControl.Queries
         [HttpGet("GetAllOrders")]
         public async Task<Result<PagedResult<OrderDetails>>> GetAllOrders([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
         {
+            Console.WriteLine(User.IsInRole("Admin"));
+            Console.WriteLine(User.Claims.FirstOrDefault(c => c.Type == "Rule")?.Value);
+            Console.WriteLine(User.Claims);
             return await _mediator.Send(new GetAllOrdersQuery(pageNumber, pageSize));
         }
 
