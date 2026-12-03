@@ -30,7 +30,7 @@ export default function CategoryDropdown({
                 {category.subCategories?.map((subCat) => (
                   <Link
                     className="nav-dropdown-link"
-                    to={`/Home/Products?Category=${category.categoryName}&SubCategory=${subCat.categoryName}&Price=0&Size=All&Color=All`}
+                    to={`/Home/Products?CategoryID=${category.categoryID}&SubCategoryID=${subCat.categoryID}`}
                     key={subCat.categoryID}
                     onClick={onNavigate}
                   >
@@ -47,7 +47,7 @@ export default function CategoryDropdown({
           {categories.map((cat: SubCategoryResponse) => (
             <Link
               className="nav-dropdown-link"
-              to={`/Home/Products?Category=${cat.categoryName}&SubCategory=All&Price=0&Size=All&Color=All`}
+              to={`/Home/Products?CategoryID=${cat.categoryID}`}
               key={cat.categoryID}
               onClick={onNavigate}
             >
@@ -59,3 +59,5 @@ export default function CategoryDropdown({
     </div>
   );
 }
+// &Price=0&SizeID=All&ColorID=All
+// &SubCategoryID=All&Price=0&SizeID=All&ColorID=All

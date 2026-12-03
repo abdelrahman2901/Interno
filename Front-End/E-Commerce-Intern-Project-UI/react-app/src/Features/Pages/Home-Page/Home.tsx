@@ -48,14 +48,14 @@ export default function Home() {
             <h2 className="main-section-title">Featured Products</h2>
             <div className="main-title-underline"></div>
           </div>
-          <Link
+          {/* <Link
             to={
               "/Home/Products?Category=All&SubCategory=All&Price=0&Size=All&Color=All"
             }
             className="view-all"
           >
             VIEW ALL PRODUCTS →
-          </Link>
+          </Link> */}
         </div>
 
         <div className="filter-tabs">
@@ -82,7 +82,7 @@ export default function Home() {
         </div>
         <ProductsSection variant="home" />
       </section>
-      <FooterSection />
+      {/* <FooterSection /> */}
     </>
   );
 }

@@ -43,16 +43,16 @@ export const PRODUCT_IMAGES = [
   "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1558171813-4c088753af8f?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1602810316693-3667c854239a?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1603252109303-11010881e9f0?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1618354691551-44de113f0164?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1614251056216-f748f76cdbf6?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1560243563-062bfc001d68?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1571945153237-4929e783af65?auto=format&fit=crop&w=800&q=80",
 ];
 
+// "https://images.unsplash.com/photo-1614251056216-f748f76cdbf6?auto=format&fit=crop&w=800&q=80",
+// "https://images.unsplash.com/photo-1603252109303-11010881e9f0?auto=format&fit=crop&w=800&q=80",
+// "https://images.unsplash.com/photo-1571945153237-4929e783af65?auto=format&fit=crop&w=800&q=80",
 // "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1600&q=80",
 // "https://images.unsplash.com/photo-1539109136881-3be0616ffa4a?auto=format&fit=crop&w=1600&q=80",
 export const BANNER_IMAGES = [
@@ -88,14 +88,14 @@ export const BANNER_IMAGES = [
   "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1479064555552-3ef4979f8908?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1602810316693-3667c854239a?auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1603252109303-11010881e9f0?auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1614251056216-f748f76cdbf6?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1571945153237-4929e783af65?auto=format&fit=crop&w=1600&q=80",
   "https://images.unsplash.com/photo-1475180098004-ca77a66827be?auto=format&fit=crop&w=1600&q=80",
 ];
+// "https://images.unsplash.com/photo-1614251056216-f748f76cdbf6?auto=format&fit=crop&w=1600&q=80",
+// "https://images.unsplash.com/photo-1603252109303-11010881e9f0?auto=format&fit=crop&w=1600&q=80",
+// "https://images.unsplash.com/photo-1571945153237-4929e783af65?auto=format&fit=crop&w=1600&q=80",
 // "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1600&q=80",
 // kept commented originals above the array as requested — do not delete those comments
 

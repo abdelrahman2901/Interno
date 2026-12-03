@@ -31,7 +31,7 @@ export default function ProductsSideBarFilter() {
   };
   const loadSizes = async () => {
     try {
-      const response = await Client.getAllSizes();
+      const response = await Client.getUsedSizes();
       if (response.isSuccess && response.data) {
         setSizes(response.data);
       }
@@ -41,7 +41,7 @@ export default function ProductsSideBarFilter() {
   };
   const loadColors = async () => {
     try {
-      const response = await Client.getAllColors();
+      const response = await Client.getUsedColors();
       if (response.isSuccess && response.data) {
         setColors(response.data);
       }

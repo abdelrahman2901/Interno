@@ -760,6 +760,24 @@
       ]
     },
     {
+      "UpstreamPathTemplate": "/gateway/Color/GetUsedColors",
+      "DownstreamPathTemplate": "/api/Color/GetUsedColors",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "InternoMicroservice.api",
+          "Port": 8080
+        },
+        {
+          "Host": "localhost",
+          "Port": 7164
+        }
+      ],
+      "UpstreamHttpMethod": [
+        "Get",
+        "Options"
+      ]
+    },
+    {
       "UpstreamPathTemplate": "/gateway/Orders",
       "DownstreamPathTemplate": "/api/Orders",
       "DownstreamHostAndPorts": [
@@ -1326,6 +1344,24 @@
       ],
       "UpstreamHttpMethod": [
         "Put",
+        "Options"
+      ]
+    },
+    {
+      "UpstreamPathTemplate": "/gateway/Size/GetUsedSizes",
+      "DownstreamPathTemplate": "/api/Size/GetUsedSizes",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "InternoMicroservice.api",
+          "Port": 8080
+        },
+        {
+          "Host": "localhost",
+          "Port": 7164
+        }
+      ],
+      "UpstreamHttpMethod": [
+        "Get",
         "Options"
       ]
     },

@@ -53,6 +53,25 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.SizeRepo
             }
         }
 
+        public async Task<IEnumerable<Size>> GetSizesUsedInProducts()
+        {
+            try
+            {
+                return await _context.Size.AsNoTracking()
+                    .Where(s => !s.IsDeleted && s.Products.Any(p => !p.IsDeleted))
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("An error occurred while Getting sizes used in products Exception :{Message}", ex.Message);
+                if (ex.InnerException != null)
+                {
+                    _logger.LogError("An error occurred while Getting sizes used in products Exception :{Message}", ex.InnerException.Message);
+                }
+                return [];
+            }
+        }
+
         public async Task<Size?> GetSize(Guid SizeID)
         {
             try

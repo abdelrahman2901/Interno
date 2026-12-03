@@ -17,6 +17,7 @@ import { useAuth } from "../../../Core/Services/AuthServices/AuthProvider";
 import "./ProductSection.css";
 import { useFilterStore } from "../../../Core/Global-State-Management/Zusstand/FilterStore/FilterStore";
 import { useCartStore } from "../../../Core/Global-State-Management/Zusstand/CartStore/CartUpdateStore";
+import { FilterPageModel } from "../ProductPage-Components/Model/FilterPageModel";
 type ProductsSectionProps = {
   /** Home shows 8 items + explore CTA; catalog shows pagination at 12. */
   variant?: "home" | "catalog";
@@ -26,7 +27,6 @@ export default function ProductsSection({
   variant = "catalog",
 }: ProductsSectionProps) {
   const isHome = variant === "home";
-  const PAGE_SIZE = isHome ? 8 : 12;
   const { user } = useAuth();
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [Products, SetProducts] = useState<ProductDetails_vw[]>([]);
@@ -37,6 +37,7 @@ export default function ProductsSection({
   const { triggerCartUpdate } = useCartStore();
   const [CartItems, setCartItems] = useState<CartDetailsResponse>();
   const { filter } = useFilterStore();
+  const PAGE_SIZE = isHome ? 8 : filter.PageSize || 12;
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -68,8 +69,8 @@ export default function ProductsSection({
   }, [user]);
 
   useEffect(() => {
-    console.log("filter changed", filter);
-    
+    // console.log("filter changed", filter);
+
     setPageNumber(1);
     loadFilter(1);
   }, [filter]);
@@ -84,10 +85,18 @@ export default function ProductsSection({
       console.error(getApiErrorMessage(err));
     }
   };
-
+  const mutateFilter = (): FilterPageModel => {
+    if (isHome) {
+      return new FilterPageModel();
+    }
+    return filter;
+  };
   const loadFilter = async (page = pageNumber) => {
     setIsLoading(true);
     setLoadError("");
+    const filter = mutateFilter();
+    console.log("filter",filter);
+    
     try {
       const response = await Client.filterProducts(
         page,
@@ -130,9 +139,8 @@ export default function ProductsSection({
       console.error(getApiErrorMessage(err));
     }
   };
-  
 
-  async function AddToWishList(productID: string) {
+  async  function AddToWishList(productID: string) {
     try {
       const response = await Client.createWishList(
         new CreateWishListRequest({
@@ -149,7 +157,10 @@ export default function ProductsSection({
   }
   function CalculateSalePerc(product: ProductDetails_vw) {
     const salePerc = (
-      ((product.price ?? 1) - (product.salePrice ?? 0)) /(product.price ?? 1) * 100 ).toFixed(2);
+      (((product.price ?? 1) - (product.salePrice ?? 0)) /
+        (product.price ?? 1)) *
+      100
+    ).toFixed(2);
     return Math.round(Number(salePerc));
   }
 
@@ -205,7 +216,7 @@ export default function ProductsSection({
       <div className="products-grid" ref={gridRef}>
         {isLoading ? (
           // Show skeleton loaders while loading
-          Array.from({ length: 8 }).map((_, index) => (
+          Array.from({ length: PAGE_SIZE }).map((_, index) => (
             <ProductCardSkeleton key={index} />
           ))
         ) : Products.length > 0 ? (
@@ -231,12 +242,12 @@ export default function ProductsSection({
                 >
                   <Heart size={20} />
                 </button>
-                <div className="quick-view-overlay">
+                {/* <div className="quick-view-overlay">
                   <button className="quick-view-btn">
                     <Eye size={16} style={{ marginRight: "8px" }} />
                     Quick View
                   </button>
-                </div>
+                </div> */}
               </div>
               <div className="product-info">
                 <div className="product-category">

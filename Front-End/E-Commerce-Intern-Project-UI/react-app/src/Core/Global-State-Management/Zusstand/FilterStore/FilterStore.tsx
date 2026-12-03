@@ -13,8 +13,9 @@ export const useFilterStore = create<FilterStore>((set) => ({
     SubCategoryID: undefined,
     SizeID: undefined,
     ColorID: undefined,
-    Sort: '',
+    Sort: "",
     Price: 0,
+    PageSize: 12,
   },
 
   setFilter: (newFilter) =>
@@ -31,6 +32,7 @@ export const useFilterStore = create<FilterStore>((set) => ({
         ColorID: undefined,
         Sort: "",
         Price: 0,
+        PageSize: 12,
       },
     }),
 }));
