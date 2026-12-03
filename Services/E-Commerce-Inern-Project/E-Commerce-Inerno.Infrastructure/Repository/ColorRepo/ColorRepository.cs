@@ -51,6 +51,25 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.ColorsRepo
             }
         }
 
+        public async Task<IEnumerable<Colors>> GetColorsUsedInProducts()
+        {
+            try
+            {
+                return await _context.Color.AsNoTracking()
+                    .Where(c => !c.IsDeleted && c.Products.Any(p => !p.IsDeleted))
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("An error occurred while Getting colors used in products. Exception : {message}", ex.Message);
+                if (ex.InnerException != null)
+                {
+                    _logger.LogError("An error occurred while Getting colors used in products. InnerExceptionException : {message}", ex.InnerException.Message);
+                }
+                return [];
+            }
+        }
+
         public async Task<Colors?> GetColor(Guid ColorsID)
         {
             try

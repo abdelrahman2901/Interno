@@ -5,4 +5,5 @@ export class FilterPageModel {
   ColorID: string | undefined = undefined;
   Price: number = 0;
   Sort: string = "";
+  PageSize: number = 12;
 }

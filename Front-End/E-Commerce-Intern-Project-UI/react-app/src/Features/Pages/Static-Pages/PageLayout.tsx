@@ -61,7 +61,7 @@ export default function PageLayout({ title, subtitle, crumbs, children }: props)
           {children}
         </div>
       </div>
-      <FooterSection />
+      {/* <FooterSection /> */}
     </>
   );
 }

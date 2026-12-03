@@ -28,6 +28,7 @@ import UnAuthGuard from "./Core/Guards/UnAuthGuard";
 import AlertHost from "./Features/Components/Shared/AlertHost/AlertHost";
 import WelcomeGate from "./Features/Pages/Landing-Page/WelcomeGate";
 import LandingPage from "./Features/Pages/Landing-Page/LandingPage";
+import FooterSection from "./Features/Components/FooterSection/Footer";
 
 function AppShell() {
   const location = useLocation();
@@ -81,6 +82,7 @@ function AppShell() {
           />
         </Routes>
       </div>
+      <FooterSection />
     </SmoothScroll>
   );
 }

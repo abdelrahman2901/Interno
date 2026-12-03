@@ -1,4 +1,5 @@
 using E_Commerce_Inerno.Core.Features.SIze.Query.GetSizesQ;
+using E_Commerce_Inerno.Core.Features.SIze.Query.GetUsedSizesQ;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.DTO.SizeDTO;
 using MediatR;
@@ -23,6 +24,13 @@ namespace E_Commerce_Inerno.API.Controllers.SizeControl.Queries
         public async Task<Result<IEnumerable<SizeResponse>>> GetAllSizes()
         {
             return await _mediator.Send(new GetSizesQuery());
+        }
+
+        [HttpGet("[action]")]
+        [AllowAnonymous]
+        public async Task<Result<IEnumerable<SizeResponse>>> GetUsedSizes()
+        {
+            return await _mediator.Send(new GetUsedSizesQuery());
         }
     }
 }
