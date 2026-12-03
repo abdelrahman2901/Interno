@@ -18,6 +18,7 @@ export default function ProductsPage() {
       ColorID: params.get("ColorID") || undefined,
       Price: Number(params.get("Price")) || 0,
       Sort: "",
+      PageSize: 12,
     };
     console.log("paramFilter", paramFilter);
     setFilter(paramFilter);
