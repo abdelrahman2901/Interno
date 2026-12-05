@@ -1,9 +1,9 @@
 {
-    "runtime": "Net80",
-    "documentGenerator": {
-      "fromDocument": {
-       "url": "http://localhost:5001/swagger/v1/swagger.json",
-       "output": null
+  "runtime": "Net80",
+  "documentGenerator": {
+    "fromDocument": {
+      "url": "https://localhost:7114/swagger/v1/swagger.json",
+      "output": null
     }
   },
   "codeGenerators": {
@@ -17,7 +17,7 @@
       "generateConstructorInterface": true,
       "markOptionalProperties": true,
       "typeScriptVersion": 4.9,
-      "serviceHost":"localhost:5003/gateway",
+      "serviceHost": "localhost:5003/gateway",
       "serviceSchemes": ["http"],
       "output": "Audit-Microservice-Client.ts"
     }

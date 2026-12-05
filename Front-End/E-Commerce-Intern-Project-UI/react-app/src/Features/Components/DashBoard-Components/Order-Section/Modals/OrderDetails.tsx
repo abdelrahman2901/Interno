@@ -10,6 +10,7 @@ import {
 } from "../../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessage";
 import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
+import { startLenis, stopLenis } from "../../../../../hooks/useLenis";
 import "./OrderDetails.css";
 
 type props = {
@@ -39,6 +40,11 @@ export default function OrderDetailsModal({ orderIDProps, onClose }: props) {
   };
 
   useEffect(() => {
+    stopLenis();
+    return () => startLenis();
+  }, []);
+
+  useEffect(() => {
     if (orderIDProps) {
       loadOrder();
     } else {
@@ -61,7 +67,7 @@ export default function OrderDetailsModal({ orderIDProps, onClose }: props) {
   }
 
   return (
-    <div className="order-details-modal">
+    <div className="order-details-modal" data-lenis-prevent>
       <div className="order-details-modal-panel">
         <ActionBusyOverlay show={isLoading} label="Loading order…" />
         <div className="order-details-modal-header">

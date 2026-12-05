@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Microservice_Notifications.Entity
+namespace Microservice_Notifications.Domain.Entity
 {
     public class Notifications
     {

@@ -12,6 +12,7 @@ import {
   showApiErrorAlert,
 } from "../../../../../Core/Shared/getApiErrorMessage";
 import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
+import { startLenis, stopLenis } from "../../../../../hooks/useLenis";
 
 type props = {
   onClose: () => void;
@@ -32,6 +33,11 @@ export default function AddCategoryModel({
   );
   const [isLoading, setIsLoading] = useState(!!categoryProps);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    stopLenis();
+    return () => startLenis();
+  }, []);
 
   const loadCategory = async () => {
     setIsLoading(true);
@@ -119,7 +125,7 @@ export default function AddCategoryModel({
 
   return (
     <>
-      <div className="Custom-modal">
+      <div className="Custom-modal" data-lenis-prevent>
         <div className="Custom-modal-content">
           <ActionBusyOverlay
             show={isLoading || isSaving}

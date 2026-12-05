@@ -1,5 +1,5 @@
 ﻿
-using Microservice_Notifications.Entity;
+using Microservice_Notifications.Domain.Entity;
 
 namespace Microservice_Notifications.Domain.RepositoryContracts.INotificationsRepo;
 

@@ -1,6 +1,6 @@
 ﻿using Microservice_Notification.Infrastructure.ApplicationContext;
+using Microservice_Notifications.Domain.Entity;
 using Microservice_Notifications.Domain.RepositoryContracts.INotificationsRepo;
-using Microservice_Notifications.Entity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 

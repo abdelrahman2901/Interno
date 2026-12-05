@@ -17,7 +17,7 @@ namespace Microservice_Audit.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -30,7 +30,7 @@ namespace Microservice_Audit.Infrastructure.Migrations
 
                     b.Property<string>("ActionType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -57,7 +57,19 @@ namespace Microservice_Audit.Infrastructure.Migrations
 
                     b.HasKey("AuditID");
 
-                    b.ToTable("Audit");
+                    b.HasIndex("ActionType");
+
+                    b.HasIndex("CreatedAt")
+                        .IsDescending();
+
+                    b.HasIndex("CreatedByUser");
+
+                    b.HasIndex("EntityName");
+
+                    b.ToTable("Audit", t =>
+                        {
+                            t.HasCheckConstraint("CK_Audit_ActionType", "[ActionType] IN ('Create', 'Update', 'Delete', 'Login', 'Logout', 'Register', 'ChangePassword', 'ResetPassword', 'AssignRole', 'RemoveRole', 'Blocked', 'Approve', 'Reject', 'Submit', 'Cancel', 'Complete', 'Archive', 'Restore', 'SoftDelete', 'HardDelete', 'StatusChanged', 'FailedAttempt', 'UnauthorizedAccess', 'ForbiddenAction')");
+                        });
                 });
 #pragma warning restore 612, 618
         }

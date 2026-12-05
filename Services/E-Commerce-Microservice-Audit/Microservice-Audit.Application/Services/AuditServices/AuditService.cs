@@ -32,15 +32,21 @@ namespace Microservice_Audit.Application.Services.AuditServices
             return Result<bool>.Success(NewNotifeResult);
         }
 
-        public async Task<Result<IEnumerable<AuditResponse>>> GetAudits()
+        public async Task<Result<PagedResult<AuditResponse>>> GetAudits(int pageNumber, int pageSize)
         {
-            var NotifesResult = await _AuditsRepo.GetAudits();
-            if (!NotifesResult.Any())
+            pageNumber = pageNumber < 1 ? 1 : pageNumber;
+            pageSize = pageSize < 1 ? 20 : pageSize;
+
+            var (audits, totalCount) = await _AuditsRepo.GetAudits(pageNumber, pageSize);
+            if (totalCount == 0)
             {
-                return Result<IEnumerable<AuditResponse>>.NotFound("No Audits Was Found");
+                return Result<PagedResult<AuditResponse>>.NotFound("No Audits Was Found");
             }
 
-            return Result<IEnumerable<AuditResponse>>.Success(NotifesResult.Select(s => _Mapper.Map<AuditResponse>(s)));
+            var mapped = audits.Select(s => _Mapper.Map<AuditResponse>(s));
+
+            return Result<PagedResult<AuditResponse>>.Success(
+                PagedResult<AuditResponse>.Create(mapped, totalCount, pageNumber, pageSize));
         }
 
 

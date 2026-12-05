@@ -17,12 +17,12 @@ namespace Microservice_Notification.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Microservice_Notification.Core.Domain.Entity.Notifications", b =>
+            modelBuilder.Entity("Microservice_Notifications.Entity.Notifications", b =>
                 {
                     b.Property<Guid>("NotificationID")
                         .ValueGeneratedOnAdd()
@@ -42,6 +42,11 @@ namespace Microservice_Notification.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("NotificationID");
+
+                    b.HasIndex("CreatedAt")
+                        .IsDescending();
+
+                    b.HasIndex("UserID", "IsRead");
 
                     b.ToTable("Notifications");
                 });

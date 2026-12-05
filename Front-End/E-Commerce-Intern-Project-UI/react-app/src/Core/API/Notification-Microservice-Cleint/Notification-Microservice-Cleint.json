@@ -2,7 +2,7 @@
     "runtime": "Net80",
     "documentGenerator": {
       "fromDocument": {
-       "url": "http://localhost:5002/swagger/v1/swagger.json",
+       "url": "https://localhost:7054/swagger/v1/swagger.json",
        "output": null
     }
   },

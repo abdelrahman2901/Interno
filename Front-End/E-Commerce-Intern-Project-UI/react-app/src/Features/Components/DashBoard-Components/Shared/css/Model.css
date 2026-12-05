@@ -9,12 +9,15 @@
   z-index: 1000;
   align-items: center;
   justify-content: center;
+  padding: 24px 16px;
   animation: fadeIn 0.2s ease;
+  overscroll-behavior: contain;
 }
 
 .hidden {
   display: none;
 }
+
 .Custom-modal-content {
   position: relative;
   background: white;
@@ -22,12 +25,14 @@
   width: 90%;
   max-width: 500px;
   max-height: 90vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   animation: slideUp 0.3s ease;
 }
 
 .Custom-modal-large {
-  max-width: 700px;
+  max-width: 900px;
 }
 
 .Custom-modal-small {
@@ -45,21 +50,33 @@
   }
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .Custom-modal-header {
   padding: 20px 24px;
   border-bottom: 1px solid #e0e0e0;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .Custom-modal-header h3 {
   font-size: 20px;
   font-weight: 600;
   color: #2c2c2c;
+  margin: 0;
 }
 
-.close-btn {
+.close-btn,
+.modal-close {
   background: none;
   border: none;
   font-size: 28px;
@@ -76,17 +93,45 @@
   transition: background 0.2s;
 }
 
-.close-btn:hover {
+.close-btn:hover,
+.modal-close:hover {
   background: #f0f0f0;
   color: #2c2c2c;
 }
 
-.Custom-modal-body {
-  padding: 24px;
+.Custom-modal-content > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
 }
 
-form {
+.Custom-modal-body {
   padding: 24px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Forms without .Custom-modal-body (e.g. category) scroll the whole form */
+.Custom-modal-content > form:not(:has(.Custom-modal-body)) {
+  overflow-y: auto;
+  padding: 24px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.Custom-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #e0e0e0;
+  flex-shrink: 0;
 }
 
 .Custom-form-group {
@@ -171,6 +216,7 @@ form {
   margin-top: 24px;
   padding-top: 20px;
   border-top: 1px solid #e0e0e0;
+  flex-shrink: 0;
 }
 
 .Custom-placeholder-text {
@@ -178,4 +224,11 @@ form {
   color: #999;
   font-size: 16px;
   padding: 60px 20px;
+}
+
+.Custom-form-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #999;
 }

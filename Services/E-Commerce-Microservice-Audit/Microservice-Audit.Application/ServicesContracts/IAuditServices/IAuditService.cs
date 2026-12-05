@@ -7,7 +7,7 @@ namespace Microservice_Audit.Core.ServicesContracts.IAuditsServices
 {
     public interface IAuditService
     {
-        public Task<Result<IEnumerable<AuditResponse>>> GetAudits(); 
+        public Task<Result<PagedResult<AuditResponse>>> GetAudits(int pageNumber, int pageSize); 
         public Task<Result<bool>> CreateAudit(CreateAuditRequest NewAudit);
    
     }
