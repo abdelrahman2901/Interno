@@ -154,7 +154,7 @@ export default function BannerAdd_UpdateModel({
   function SaveChanges() {
     const bannerImage = selectedImage
       ? toFileParameter(selectedImage)
-      : undefined;
+      : null;
     const save = async () => {
       setIsSaving(true);
       try {
@@ -378,14 +378,18 @@ export default function BannerAdd_UpdateModel({
                 </div>
 
                 <div className="Custom-form-group">
-                  <label>Image *</label>
+                  <label>Image</label>
                   <input
                     type="file"
+                    accept="image/*"
                     onChange={(e) => {
-                      const image = e.currentTarget.files![0];
+                      const image = e.currentTarget.files?.[0] ?? null;
                       setSelectedImage(image);
                     }}
                   />
+                  <small className="Custom-form-hint">
+                    Optional — leave empty to keep the current image on update
+                  </small>
                 </div>
               </div>
               {!banner.bannerSlideID && (

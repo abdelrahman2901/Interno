@@ -23,7 +23,7 @@ export default function BannerSection() {
     setBusyLabel("Loading banners…");
     setIsBusy(true);
     try {
-      const response = await Client.getAllBanners();
+      const response = await Client.getAllBannersAdmin();
       if (response.isSuccess && response.data) {
         setBanners(response.data);
         setPrivBanners(response.data);

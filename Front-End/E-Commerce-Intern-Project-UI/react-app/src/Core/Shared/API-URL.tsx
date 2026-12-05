@@ -1,8 +1,4 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
-import {
-  InternoMicroserviceClient,
-  TokenModelDTO,
-} from "../API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { config } from "../config";
 import { getApiErrorMessage } from "./getApiErrorMessage";
 
@@ -17,31 +13,66 @@ export const API = axios.create({
   baseURL: config.gatewayUrl,
 });
 
+/** Bare client — no auth interceptors — used only for refresh to avoid loops. */
+const refreshHttp = axios.create({
+  baseURL: config.gatewayUrl,
+});
+
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
 let refreshPromise: Promise<boolean> | null = null;
+
+function isAuthRefreshUrl(url?: string) {
+  return !!url && /\/Auth\/RefreshToken/i.test(url);
+}
+
+function isOnLoginPage() {
+  return (
+    typeof window !== "undefined" &&
+    window.location.pathname.toLowerCase().includes("/login")
+  );
+}
+
+function setAuthHeader(cfg: InternalAxiosRequestConfig, token: string) {
+  if (!cfg.headers) {
+    cfg.headers = {} as InternalAxiosRequestConfig["headers"];
+  }
+  const headers = cfg.headers as {
+    set?: (key: string, value: string) => void;
+    Authorization?: string;
+  };
+  if (typeof headers.set === "function") {
+    headers.set("Authorization", `Bearer ${token}`);
+  } else {
+    headers.Authorization = `Bearer ${token}`;
+  }
+}
 
 async function refreshAccessToken(): Promise<boolean> {
   const token = localStorage.getItem("Token");
   const refreshToken = localStorage.getItem("RefreshToken");
   if (!token || !refreshToken) return false;
 
-  const refreshClient = new InternoMicroserviceClient(config.gatewayUrl, API);
   try {
-    const response = await refreshClient.refreshToken(
-      new TokenModelDTO({
-        token,
-        refreshToken,
-      }),
-    );
-    if (response.isSuccess && response.data?.token) {
-      localStorage.setItem("Token", response.data.token);
-      if (response.data.refreshToken) {
-        localStorage.setItem("RefreshToken", response.data.refreshToken);
-      }
-      return true;
+    const { data } = await refreshHttp.post("/Auth/RefreshToken", {
+      token,
+      refreshToken,
+    });
+
+    const payload = data?.data ?? data;
+    const nextToken = payload?.token as string | undefined;
+    const nextRefresh = payload?.refreshToken as string | undefined;
+
+    if (data?.isSuccess === false || !nextToken) {
+      return false;
     }
-    return false;
+
+    localStorage.setItem("Token", nextToken);
+    if (nextRefresh) {
+      localStorage.setItem("RefreshToken", nextRefresh);
+    }
+    localStorage.removeItem("isRedirected");
+    return true;
   } catch (err) {
     console.error(getApiErrorMessage(err));
     return false;
@@ -49,16 +80,19 @@ async function refreshAccessToken(): Promise<boolean> {
 }
 
 function forceLogin() {
-  localStorage.clear();
+  localStorage.removeItem("Token");
+  localStorage.removeItem("RefreshToken");
   localStorage.setItem("isRedirected", "true");
-  window.location.href = "/Home/Login";
+  if (!isOnLoginPage()) {
+    window.location.href = "/Home/Login";
+  }
 }
 
 API.interceptors.request.use(
   (requestConfig) => {
     const token = localStorage.getItem("Token");
-    if (token) {
-      requestConfig.headers.Authorization = `Bearer ${token}`;
+    if (token && !isAuthRefreshUrl(requestConfig.url)) {
+      setAuthHeader(requestConfig, token);
     }
     return requestConfig;
   },
@@ -70,15 +104,19 @@ API.interceptors.response.use(
   async (error: AxiosError) => {
     const original = error.config as RetriableConfig | undefined;
     const status = error.response?.status;
-    const isRedirected = localStorage.getItem("isRedirected");
 
-    if (status !== 401 || !original || original._retry || isRedirected) {
+    if (status !== 401 || !original) {
       return Promise.reject(error);
     }
 
-    // Avoid infinite loop if refresh itself returns 401
-    if (original.url?.includes("/Auth/RefreshToken")) {
+    // Refresh endpoint failed — session is dead
+    if (isAuthRefreshUrl(original.url)) {
       forceLogin();
+      return Promise.reject(error);
+    }
+
+    // Already retried, or we're on the login page
+    if (original._retry || isOnLoginPage()) {
       return Promise.reject(error);
     }
 
@@ -98,11 +136,9 @@ API.interceptors.response.use(
 
     const nextToken = localStorage.getItem("Token");
     if (nextToken) {
-      original.headers = original.headers ?? {};
-      original.headers.Authorization = `Bearer ${nextToken}`;
+      setAuthHeader(original, nextToken);
     }
 
-    // Stay on the same page and replay the failed request
     return API.request(original);
   },
 );

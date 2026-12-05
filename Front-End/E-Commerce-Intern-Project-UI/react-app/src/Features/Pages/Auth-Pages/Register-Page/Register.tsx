@@ -63,6 +63,7 @@ export default function RegisterPage() {
           "RefreshToken",
           registerResponse.data?.refreshToken!,
         );
+        localStorage.removeItem("isRedirected");
 
         refreshUser();
 
