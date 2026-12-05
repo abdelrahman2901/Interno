@@ -10,11 +10,44 @@ import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessag
 import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
 import "../../Shared/css/Model.css";
 import { startLenis, stopLenis } from "../../../../../hooks/useLenis";
+
 type props = {
   onClose: () => void;
   bannerIDProps: string | null;
   onActionResult: () => void;
 };
+
+/** `<input type="color">` requires #rrggbb */
+function toColorInputValue(hex?: string | null) {
+  if (!hex) return "#000000";
+  let value = hex.trim();
+  if (!value.startsWith("#")) value = `#${value}`;
+  if (value.length === 4) {
+    value = `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`;
+  }
+  return /^#[0-9a-fA-F]{6}$/i.test(value) ? value.toLowerCase() : "#000000";
+}
+
+function colorFromHex(hex: string, colors: ColorResponse[]) {
+  const normalized = toColorInputValue(hex);
+  const match = colors.find(
+    (c) => toColorInputValue(c.colorHexCode) === normalized,
+  );
+  return new ColorResponse({
+    colorID: match?.colorID,
+    colorName: match?.colorName,
+    colorHexCode: normalized,
+  });
+}
+
+function colorFromId(colorID: string, colors: ColorResponse[]) {
+  const match = colors.find((c) => c.colorID === colorID);
+  return new ColorResponse({
+    colorID: match?.colorID ?? colorID,
+    colorName: match?.colorName,
+    colorHexCode: toColorInputValue(match?.colorHexCode),
+  });
+}
 
 export default function BannerAdd_UpdateModel({
   bannerIDProps,
@@ -40,7 +73,28 @@ export default function BannerAdd_UpdateModel({
     try {
       const response = await Client.getBannnerByID(bannerIDProps!);
       if (response.data && response.isSuccess) {
-        setBanner(response.data);
+        const data = response.data;
+        setBanner(
+          new BannerSlideResponse({
+            ...data,
+            backgroundColor: data.backgroundColor
+              ? new ColorResponse({
+                  ...data.backgroundColor,
+                  colorHexCode: toColorInputValue(
+                    data.backgroundColor.colorHexCode,
+                  ),
+                })
+              : undefined,
+            accentColor: data.accentColor
+              ? new ColorResponse({
+                  ...data.accentColor,
+                  colorHexCode: toColorInputValue(
+                    data.accentColor.colorHexCode,
+                  ),
+                })
+              : undefined,
+          }),
+        );
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
@@ -48,6 +102,7 @@ export default function BannerAdd_UpdateModel({
       setIsLoading(false);
     }
   };
+
   const loadColors = async () => {
     try {
       const response = await Client.getAllColors();
@@ -58,11 +113,11 @@ export default function BannerAdd_UpdateModel({
       console.error(getApiErrorMessage(err));
     }
   };
+
   useEffect(() => {
-    if (colors.length === 0) {
-      loadColors();
-    }
+    loadColors();
   }, []);
+
   useEffect(() => {
     if (bannerIDProps) {
       loadBanner();
@@ -75,6 +130,26 @@ export default function BannerAdd_UpdateModel({
     data: file,
     fileName: file.name,
   });
+
+  function setBackgroundColor(next: ColorResponse) {
+    setBanner(
+      (prev) =>
+        new BannerSlideResponse({
+          ...prev,
+          backgroundColor: next,
+        }),
+    );
+  }
+
+  function setAccentColor(next: ColorResponse) {
+    setBanner(
+      (prev) =>
+        new BannerSlideResponse({
+          ...prev,
+          accentColor: next,
+        }),
+    );
+  }
 
   function SaveChanges() {
     const bannerImage = selectedImage
@@ -120,6 +195,10 @@ export default function BannerAdd_UpdateModel({
     };
     save();
   }
+
+  const bgHex = toColorInputValue(banner.backgroundColor?.colorHexCode);
+  const accentHex = toColorInputValue(banner.accentColor?.colorHexCode);
+
   return (
     <>
       <div className="Custom-modal" data-lenis-prevent>
@@ -152,7 +231,7 @@ export default function BannerAdd_UpdateModel({
                           new BannerSlideResponse({ ...prev, title: title }),
                       );
                     }}
-                    value={banner.title}
+                    value={banner.title ?? ""}
                   />
                   <small className="Custom-form-hint">
                     Use &lt;br&gt; for line breaks
@@ -173,7 +252,7 @@ export default function BannerAdd_UpdateModel({
                           }),
                       );
                     }}
-                    value={banner.subtitle}
+                    value={banner.subtitle ?? ""}
                     placeholder="e.g., Light fabrics, timeless style"
                   />
                 </div>
@@ -191,7 +270,7 @@ export default function BannerAdd_UpdateModel({
                             new BannerSlideResponse({ ...prev, label: label }),
                         );
                       }}
-                      value={banner.label}
+                      value={banner.label ?? ""}
                     />
                   </div>
                   <div className="Custom-form-group">
@@ -206,7 +285,7 @@ export default function BannerAdd_UpdateModel({
                             new BannerSlideResponse({ ...prev, cta: cta }),
                         );
                       }}
-                      value={banner.cta}
+                      value={banner.cta ?? ""}
                     />
                   </div>
                 </div>
@@ -243,46 +322,22 @@ export default function BannerAdd_UpdateModel({
                     <div className="Custom-color-input-group">
                       <input
                         type="color"
+                        value={bgHex}
                         onChange={(e) => {
-                          debugger;
-                          const SelectedColor = e.currentTarget.value;
-                          const color =
-                            colors.find(
-                              (r) =>
-                                r.colorID === SelectedColor ||
-                                r.colorHexCode === SelectedColor,
-                            ) ?? new ColorResponse();
-                          color!.colorHexCode = SelectedColor;
-                          setBanner((prev) =>
-                            new BannerSlideResponse({
-                              ...prev,
-                              backgroundColor: color!,
-                            }),
+                          setBackgroundColor(
+                            colorFromHex(e.currentTarget.value, colors),
                           );
-                          console.log(banner.backgroundColor);
                         }}
-                        // value={selectedBg}
                       />
                       <select
                         onChange={(e) => {
-                          const SelectedColor = e.currentTarget.value;
-                          const color =
-                            colors.find(
-                              (r) =>
-                                r.colorID === SelectedColor ||
-                                r.colorHexCode === SelectedColor,
-                            ) ?? new ColorResponse();
-                          color!.colorHexCode = SelectedColor;
-                          setBanner(
-                            (prev) =>
-                              new BannerSlideResponse({
-                                ...prev,
-                                backgroundColor: color!,
-                              }),
+                          setBackgroundColor(
+                            colorFromId(e.currentTarget.value, colors),
                           );
                         }}
-                        value={banner.backgroundColor?.colorID}
+                        value={banner.backgroundColor?.colorID ?? ""}
                       >
+                        <option value="">Custom / pick</option>
                         {colors.map((color) => (
                           <option key={color.colorID} value={color.colorID}>
                             {color.colorName}
@@ -296,47 +351,22 @@ export default function BannerAdd_UpdateModel({
                     <div className="Custom-color-input-group">
                       <input
                         type="color"
+                        value={accentHex}
                         onChange={(e) => {
-                          debugger;
-                          const SelectedColor = e.currentTarget.value;
-                          const color =
-                            colors.find(
-                              (r) =>
-                                r.colorID === SelectedColor ||
-                                r.colorHexCode === SelectedColor,
-                            ) ?? new ColorResponse();
-                          color!.colorHexCode = SelectedColor;
-
-                          setBanner((prev) =>
-                            new BannerSlideResponse({
-                              ...prev,
-                              accentColor: color!,
-                            }),
+                          setAccentColor(
+                            colorFromHex(e.currentTarget.value, colors),
                           );
-                          console.log(banner.accentColor);
                         }}
-
-                        // value={banner.backgroundColor?.colorID}
                       />
                       <select
                         onChange={(e) => {
-                          const SelectedColor = e.currentTarget.value;
-                          const color = colors.find(
-                            (r) =>
-                              r.colorID === SelectedColor ||
-                              r.colorHexCode === SelectedColor,
-                          );
-                          banner.accentColor!.colorHexCode = SelectedColor;
-                          setBanner(
-                            (prev) =>
-                              new BannerSlideResponse({
-                                ...prev,
-                                accentColor: color!,
-                              }),
+                          setAccentColor(
+                            colorFromId(e.currentTarget.value, colors),
                           );
                         }}
-                        value={banner.accentColor?.colorID}
+                        value={banner.accentColor?.colorID ?? ""}
                       >
+                        <option value="">Custom / pick</option>
                         {colors.map((color) => (
                           <option key={color.colorID} value={color.colorID}>
                             {color.colorName}
@@ -351,10 +381,8 @@ export default function BannerAdd_UpdateModel({
                   <label>Image *</label>
                   <input
                     type="file"
-                    placeholder="https://example.com/image.jpg"
                     onChange={(e) => {
                       const image = e.currentTarget.files![0];
-
                       setSelectedImage(image);
                     }}
                   />
@@ -377,23 +405,30 @@ export default function BannerAdd_UpdateModel({
                 <h4 className="section-title">Live Preview</h4>
                 <div
                   className="banner-preview-container"
-                  style={{ background: banner?.backgroundColor?.colorHexCode }}
+                  style={{ backgroundColor: bgHex }}
                 >
                   <div className="banner-content">
                     {banner.label && (
-                      <span className="banner-label">{banner.label}</span>
+                      <span
+                        className="banner-label"
+                        style={{ color: accentHex }}
+                      >
+                        {banner.label}
+                      </span>
                     )}
                     <h3
                       className="banner-title"
-                      style={{ color: banner?.accentColor?.colorHexCode }}
+                      style={{ color: accentHex }}
                       dangerouslySetInnerHTML={{ __html: banner.title ?? "" }}
-                    ></h3>
+                    />
                     <p className="banner-subtitle">{banner.subtitle}</p>
                     {banner.cta && (
                       <button
+                        type="button"
                         className="banner-cta"
                         style={{
-                          background: banner?.accentColor?.colorHexCode,
+                          backgroundColor: accentHex,
+                          borderColor: accentHex,
                         }}
                       >
                         {banner.cta}

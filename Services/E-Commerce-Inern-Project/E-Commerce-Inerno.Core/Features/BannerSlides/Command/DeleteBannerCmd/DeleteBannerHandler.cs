@@ -47,7 +47,8 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.DeleteBannerCmd
                 var auditSnapshot = AuditMetadataBuilder.Capture(existing);
                 existing.IsDeleted = true;
 
-                if (!_imageStorage.DeleteImage(Path.Combine(_imageStorage.CurrentDir, existing.ImageUrl)))
+                if (!string.IsNullOrWhiteSpace(existing.ImageUrl)
+                    && !_imageStorage.DeleteImage(Path.Combine(_imageStorage.CurrentDir, existing.ImageUrl)))
                 {
                     return Result<bool>.InternalError("Failed To Delete image");
                 }

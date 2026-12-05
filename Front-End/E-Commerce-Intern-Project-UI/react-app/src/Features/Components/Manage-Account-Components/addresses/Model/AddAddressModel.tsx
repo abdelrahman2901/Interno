@@ -216,7 +216,6 @@ export default function AddAddressModel({
                   required
                   name="cityID"
                   onChange={(e) => {
-                    debugger;
                     const cityID = e.currentTarget.value;
                     // console.log(e.currentTarget.value);
 

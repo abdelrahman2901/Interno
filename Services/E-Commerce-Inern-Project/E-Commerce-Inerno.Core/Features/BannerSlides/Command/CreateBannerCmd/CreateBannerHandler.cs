@@ -75,13 +75,22 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.CreateBannerCmd
                 }
 
                 BannerSlide Banner = _mapper.Map<BannerSlide>(request);
-                string? path = await _imageStorage.UploadImage(request.BannerImage);
-                if (path == null)
+                if (request.BannerImage != null)
                 {
-                    return Result<bool>.InternalError("Failed To Upload Banner Image");
+                    string? path = await _imageStorage.UploadImage(request.BannerImage);
+                    if (path == null)
+                    {
+                        return Result<bool>.InternalError("Failed To Upload Banner Image");
+                    }
+                    Banner.ImageUrl = path;
+                    Banner.ImageHash = _imageStorage.HashImage(request.BannerImage);
                 }
-                Banner.ImageUrl = path;
-                Banner.ImageHash = _imageStorage.HashImage(request.BannerImage);
+                else
+                {
+                    // The image is optional; the column is required, so store empty values instead of null.
+                    Banner.ImageUrl = string.Empty;
+                    Banner.ImageHash = string.Empty;
+                }
 
                 var result = await _bannerRepository.AddAsync(Banner);
                 if (!result)

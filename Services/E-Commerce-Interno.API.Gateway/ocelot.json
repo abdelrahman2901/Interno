@@ -361,6 +361,24 @@
       ]
     },
     {
+      "UpstreamPathTemplate": "/gateway/Banner/GetAllBannersAdmin",
+      "DownstreamPathTemplate": "/api/Banner/GetAllBannersAdmin",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "InternoMicroservice.api",
+          "Port": 8080
+        },
+        {
+          "Host": "localhost",
+          "Port": 7164
+        }
+      ],
+      "UpstreamHttpMethod": [
+        "Get",
+        "Options"
+      ]
+    },
+    {
       "UpstreamPathTemplate": "/gateway/Banner/GetBannnerByID/{BannerID}",
       "DownstreamPathTemplate": "/api/Banner/GetBannnerByID/{BannerID}",
       "DownstreamHostAndPorts": [
@@ -852,6 +870,24 @@
     {
       "UpstreamPathTemplate": "/gateway/Orders/GetOrder/{OrderID}",
       "DownstreamPathTemplate": "/api/Orders/GetOrder/{OrderID}",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "InternoMicroservice.api",
+          "Port": 8080
+        },
+        {
+          "Host": "localhost",
+          "Port": 7164
+        }
+      ],
+      "UpstreamHttpMethod": [
+        "Get",
+        "Options"
+      ]
+    },
+    {
+      "UpstreamPathTemplate": "/gateway/Orders/Invoice/{OrderID}",
+      "DownstreamPathTemplate": "/api/Orders/Invoice/{OrderID}",
       "DownstreamHostAndPorts": [
         {
           "Host": "InternoMicroservice.api",

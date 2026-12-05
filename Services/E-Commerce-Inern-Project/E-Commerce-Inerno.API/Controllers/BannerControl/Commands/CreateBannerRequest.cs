@@ -19,6 +19,7 @@ namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
         public string Label { get; set; }
         [SwaggerSchema(Nullable = true)]
         public string? BannerLink { get; set; }
-        public IFormFile BannerImage { get; set; }
+        [SwaggerSchema(Nullable = true)]
+        public IFormFile? BannerImage { get; set; }
     }
 }

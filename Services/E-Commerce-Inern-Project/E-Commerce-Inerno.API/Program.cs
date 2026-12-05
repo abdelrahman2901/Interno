@@ -151,6 +151,14 @@ builder.Services.AddRateLimiter(options =>
 
 //authentication
 
+// JwtService/RefreshTokenHandler sign tokens with the environment specific issuer
+// (Docker_Issuer / Https_Issuer in Development, Issuer otherwise). Validating against only
+// JWT:Issuer made every authenticated request return 401 outside Production.
+var jwtIssuer = builder.Environment.IsDevelopment()
+    ? (runningInDocker ? builder.Configuration["JWT:Docker_Issuer"] : builder.Configuration["JWT:Https_Issuer"])
+    : builder.Configuration["JWT:Issuer"];
+jwtIssuer ??= builder.Configuration["JWT:Issuer"];
+
 builder.Services.AddAuthentication(JwtBuilder =>
 {
     JwtBuilder.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -160,7 +168,7 @@ builder.Services.AddAuthentication(JwtBuilder =>
     options.TokenValidationParameters = new TokenValidationParameters()
     {
         ValidateIssuer = true,
-        ValidIssuer = builder.Configuration["JWT:Issuer"],
+        ValidIssuer = jwtIssuer,
         ValidateAudience = true,
         ValidAudience = builder.Configuration["JWT:Audience"],
         ValidateIssuerSigningKey = true,
