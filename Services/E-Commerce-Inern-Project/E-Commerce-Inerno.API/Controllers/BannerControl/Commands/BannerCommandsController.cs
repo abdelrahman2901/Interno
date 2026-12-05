@@ -62,6 +62,7 @@ namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
             AccentColorID = request.AccentColorID,
             AccentColorHex = request.AccentColorHex,
             Label = request.Label,
+            BannerLink= request.BannerLink,
             BannerImage = request.BannerImage
         };
 
@@ -77,6 +78,7 @@ namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
             AccentColorID = request.AccentColorID,
             AccentColorHex = request.AccentColorHex,
             Label = request.Label,
+            BannerLink= request.BannerLink,
             BannerImage = request.BannerImage
         };
     }

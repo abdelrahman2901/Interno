@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { AreaRequest, AreaResponse, AreaUpdateRequest, CityResponse, CreateShippingCostRequest, InternoMicroserviceClient, UpdateShippingCostRequest } from "../../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../../../Shared/ActionBusyOverlay";
+import "../../../Shared/css/Model.css";
 type props = {
   cities: CityResponse[];
   onClose: () => void;
@@ -18,35 +20,35 @@ export default function Add_UpdateAreaModel({
   onFormSuccess,
 }: props) {
   const [shippingCost, setShippignCost] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState(!!areaID);
   const [isSaving, setIsSaving] = useState(false);
 
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [area, setArea] = useState<AreaResponse>(new AreaResponse());
-  const loadArea = async () => {
+  const loadAreaDetails = async () => {
+    setIsLoading(true);
     try {
-      const response = await Client.getAreaByID(areaID!);
-      if (response.isSuccess) {
-        setArea(response.data!);
-        console.log(area);
+      const [areaRes, shippingRes] = await Promise.all([
+        Client.getAreaByID(areaID!),
+        Client.getShippingCostDetailsByAreaID(areaID!),
+      ]);
+      if (areaRes.isSuccess) {
+        setArea(areaRes.data!);
+      }
+      if (shippingRes.isSuccess) {
+        setShippignCost(shippingRes.data?.shippingCost!);
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
-    }
-  };
-  const loadShippingCost = async () => {
-    try {
-      const response = await Client.getShippingCostDetailsByAreaID(areaID!);
-      if (response.isSuccess) {
-        setShippignCost(response.data?.shippingCost!);
-      }
-    } catch (err) {
-      console.error(getApiErrorMessage(err));
+    } finally {
+      setIsLoading(false);
     }
   };
   useEffect(() => {
     if (areaID) {
-      loadArea();
-      loadShippingCost();
+      loadAreaDetails();
+    } else {
+      setIsLoading(false);
     }
   }, [areaID]);
   const updateArea_fn = async (updateAreaRequest: AreaUpdateRequest) => {
@@ -74,6 +76,7 @@ export default function Add_UpdateAreaModel({
 
   async function onSubmitForm(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isLoading || isSaving) return;
     const form = new FormData(e.currentTarget);
     setShippignCost(Number(form.get("ShippingCost") as string));
     setIsSaving(true);
@@ -134,8 +137,12 @@ export default function Add_UpdateAreaModel({
     <>
       <div className="Custom-modal">
         <div className="Custom-modal-content">
+          <ActionBusyOverlay
+            show={isLoading || isSaving}
+            label={isSaving ? "Saving area…" : "Loading area…"}
+          />
           <div className="Custom-modal-header">
-            <h3>Add New Area</h3>
+            <h3>{areaID ? "Edit Area" : "Add New Area"}</h3>
             <button className="modal-close" onClick={onClose}>
               &times;
             </button>
@@ -154,6 +161,7 @@ export default function Add_UpdateAreaModel({
                     );
                   }}
                   value={area.cityID}
+                  disabled={isLoading || isSaving}
                 >
                   <option value="">Select City</option>
                   {cities.map((city) => (
@@ -202,7 +210,11 @@ export default function Add_UpdateAreaModel({
               <button type="button" className="btn-secondary" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn-primary" disabled={isSaving}>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={isLoading || isSaving}
+              >
                 {isSaving ? "Saving…" : "Save Area"}
               </button>
             </div>

@@ -26,6 +26,8 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.UpdateBannerCmd
         public string? AccentColorHex { get; set; }
 
         public string Label { get; set; }
+        [SwaggerSchema(Nullable = true)]
+        public string? BannerLink { get; set; }
         public IFormFile? BannerImage { get; set; }
     }
 }

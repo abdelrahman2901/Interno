@@ -24,6 +24,7 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides.Command.CreateBannerCmd
         public string? AccentColorHex { get; set; }
 
         public string Label { get; set; }
+        public string? BannerLink { get; set; }
         public IFormFile BannerImage { get; set; }
     }
 }

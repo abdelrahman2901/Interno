@@ -12,6 +12,7 @@ namespace E_Commerce_Interno.Domain.DTO.BannerSlideDTO
         public ColorResponse AccentColor { get; set; }
         public string Label { get; set; }
         public string ImageUrl { get; set; }
+        public string? BannerLink { get; set; }
         public bool IsActive { get; set; }
     }
 }

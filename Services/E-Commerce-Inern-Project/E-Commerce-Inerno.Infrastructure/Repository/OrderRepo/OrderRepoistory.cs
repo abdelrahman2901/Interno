@@ -7,6 +7,7 @@ using E_Commerce_Interno.Domain.DTO.OrderDTO;
 using E_Commerce_Interno.Domain.DTO.OrderItemsDTO;
 using E_Commerce_Interno.Domain.DTO.ShippingCostsDTO;
 using E_Commerce_Interno.Domain.Entity;
+using E_Commerce_Interno.Domain.Enums;
 using E_Commerce_Interno.Domain.ViewEntites;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -50,7 +51,8 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderRepo
                      .Include(r => r.User)
                     .Include(r => r.Payment)
                     .Include(r => r.OrderItems).ThenInclude(r => r.Product).ThenInclude(p => p.Category).ThenInclude(c => c.ParentCategory)
-                    .Include(r => r.Address)
+                    .Include(r => r.User).ThenInclude(u => u.Addresses).ThenInclude(a => a.City)
+                    .Include(r => r.User).ThenInclude(u => u.Addresses).ThenInclude(a => a.Area)
                     .ToListAsync();
             }
             catch (Exception ex)
@@ -67,34 +69,49 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderRepo
 
         public IQueryable<OrderDetails> GetAllOrdersQuery()
         {
-            return _context.Orders
-                .AsNoTracking()
-                .OrderByDescending(o => o.OrderDate)
-                .Select(o => new OrderDetails
+            return
+                from o in _context.Orders.AsNoTracking()
+                let shippingCost = o.ShippingCosts == null ? 0m : o.ShippingCosts.ShippingCost
+                let subtotal = o.OrderItems
+                    .Where(i => !i.IsDeleted)
+                    .Sum(i => (decimal?)((i.Product.SalePrice != null && i.Product.SalePrice != 0
+                        ? i.Product.SalePrice.Value
+                        : i.Product.Price) * i.Quantity)) ?? 0m
+                let discountAmount = o.OrderCoupon == null || o.OrderCoupon.IsDeleted
+                    ? 0m
+                    : o.OrderCoupon.DiscountType == DiscountTypeEnum.Percentage
+                        ? subtotal * o.OrderCoupon.Discount / 100m
+                        : o.OrderCoupon.Discount
+                let totalAmount = subtotal + shippingCost - discountAmount
+                orderby o.OrderDate descending
+                select new OrderDetails
                 {
                     OrderID = o.OrderID,
                     OrderNumber = o.OrderNumber,
                     OrderDate = o.OrderDate,
-                    Subtotal = o.Subtotal,
-                    DiscountAmount = o.DiscountAmount,
-                    TotalAmount = o.TotalAmount,
+                    Subtotal = subtotal,
+                    DiscountAmount = discountAmount,
+                    TotalAmount = totalAmount < 0 ? 0m : totalAmount,
                     OrderStatus = o.OrderStatus,
                     UserName = o.User.PersonName,
                     UserEmail = o.User.Email,
                     PaymentMethod = o.Payment.PaymentMethod.ToString(),
-                    Address = new AddressResponse
-                    {
-                        AddressID = o.Address.AddressID,
-                        UserID = o.Address.UserID,
-                        CityID = o.Address.CityID,
-                        AreaID = o.Address.AreaID,
-                        AddressLabel = o.Address.AddressLabel,
-                        MainAddress = o.Address.MainAddress,
-                        BackUpAddress = o.Address.BackUpAddress,
-                        BackUpPhoneNumber = o.Address.BackUpPhoneNumber,
-                        IsDeleted = o.Address.IsDeleted,
-                        IsDefault = o.Address.IsDefault
-                    },
+                    Address = o.User.Addresses
+                        .Where(a => !a.IsDeleted)
+                        .OrderByDescending(a => a.IsDefault)
+                        .Select(a => new AddressResponse
+                        {
+                            AddressID = a.AddressID,
+                            CityName = a.City.CityName,
+                            AreaName = a.Area.AreaName,
+                            AddressLabel = a.AddressLabel,
+                            MainAddress = a.MainAddress,
+                            BackUpAddress = a.BackUpAddress,
+                            BackUpPhoneNumber = a.BackUpPhoneNumber,
+                            IsDeleted = a.IsDeleted,
+                            IsDefault = a.IsDefault
+                        })
+                        .FirstOrDefault()!,
                     ShippingCosts = o.ShippingCosts == null ? null! : new ShippingCostDetails
                     {
                         ShippingCostID = o.ShippingCosts.ShippingCostID,
@@ -121,7 +138,6 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderRepo
                         .Select(i => new OrderItemDetails
                         {
                             OrderItemID = i.OrderItemID,
-                            OrderID = i.OrderID,
                             AddedDate = i.AddedDate,
                             Quantity = i.Quantity,
                             IsDeleted = i.IsDeleted,
@@ -141,7 +157,7 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderRepo
                                 ProductImageUrl = i.Product.ProductImageUrl,
                             }
                         })
-                });
+                };
         }
 
         public async Task<IEnumerable<Order>> GetAllUserOrders(Guid UserID)
@@ -152,7 +168,11 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderRepo
                     .Include(r => r.ShippingCosts)
                     .Include(r => r.OrderCoupon)
                     .Include(r => r.OrderItems).ThenInclude(r => r.Product).ThenInclude(p => p.Category).ThenInclude(c => c.ParentCategory)
-                    .Include(r => r.Address).ToListAsync();
+                    .Include(r => r.OrderItems).ThenInclude(r => r.Product).ThenInclude(p => p.Size)
+                    .Include(r => r.OrderItems).ThenInclude(r => r.Product).ThenInclude(p => p.Color)
+                    .Include(r => r.User).ThenInclude(u => u.Addresses).ThenInclude(a => a.City)
+                    .Include(r => r.User).ThenInclude(u => u.Addresses).ThenInclude(a => a.Area)
+                    .ToListAsync();
             }
             catch (Exception ex)
             {
@@ -177,9 +197,10 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderRepo
                     .Include(r => r.OrderItems).ThenInclude(r => r.Product).ThenInclude(p => p.Category).ThenInclude(c => c.ParentCategory)
                     .Include(r => r.OrderItems).ThenInclude(r => r.Product).ThenInclude(p => p.Size)
                     .Include(r => r.OrderItems).ThenInclude(r => r.Product).ThenInclude(p => p.Color)
-                    .Include(r => r.Address)
+                    .Include(r => r.OrderCoupon)
                     .Include(r => r.ShippingCosts)
-                    .Include(r => r.User)
+                    .Include(r => r.User).ThenInclude(u => u.Addresses).ThenInclude(a => a.City)
+                    .Include(r => r.User).ThenInclude(u => u.Addresses).ThenInclude(a => a.Area)
                     .FirstOrDefaultAsync(r => r.OrderID == OrderID);
             }
             catch (Exception ex)

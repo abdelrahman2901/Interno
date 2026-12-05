@@ -1117,10 +1117,11 @@ export class InternoMicroserviceClient {
      * @param accentColorID (optional) 
      * @param accentColorHex (optional) 
      * @param label (optional) 
+     * @param bannerLink (optional) 
      * @param bannerImage (optional) 
      * @return OK
      */
-    createBanner(title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    createBanner(title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerLink: string | null | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Banner/CreateBanner";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1149,6 +1150,8 @@ export class InternoMicroserviceClient {
             throw new globalThis.Error("The parameter 'label' cannot be null.");
         else
             content_.append("Label", label.toString());
+        if (bannerLink !== null && bannerLink !== undefined)
+            content_.append("BannerLink", bannerLink.toString());
         if (bannerImage === null || bannerImage === undefined)
             throw new globalThis.Error("The parameter 'bannerImage' cannot be null.");
         else
@@ -1209,10 +1212,11 @@ export class InternoMicroserviceClient {
      * @param accentColorID (optional) 
      * @param accentColorHex (optional) 
      * @param label (optional) 
+     * @param bannerLink (optional) 
      * @param bannerImage (optional) 
      * @return OK
      */
-    updateBanner(bannerSlideID: string | undefined, title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+    updateBanner(bannerSlideID: string | undefined, title: string | undefined, subtitle: string | undefined, cTA: string | undefined, backgroundColorID: string | null | undefined, backgroundColorHex: string | null | undefined, accentColorID: string | null | undefined, accentColorHex: string | null | undefined, label: string | undefined, bannerLink: string | null | undefined, bannerImage: FileParameter | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
         let url_ = this.baseUrl + "/Banner/UpdateBanner";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1245,6 +1249,8 @@ export class InternoMicroserviceClient {
             throw new globalThis.Error("The parameter 'label' cannot be null.");
         else
             content_.append("Label", label.toString());
+        if (bannerLink !== null && bannerLink !== undefined)
+            content_.append("BannerLink", bannerLink.toString());
         if (bannerImage === null || bannerImage === undefined)
             throw new globalThis.Error("The parameter 'bannerImage' cannot be null.");
         else
@@ -3119,7 +3125,7 @@ export class InternoMicroserviceClient {
      * @param pageSize (optional) 
      * @return OK
      */
-    getAllOrders(pageNumber: number | undefined, pageSize: number | undefined, cancelToken?: CancelToken): Promise<OrderDetailsPagedResultResult> {
+    getAllOrders(pageNumber: number | undefined, pageSize: number | undefined, cancelToken?: CancelToken): Promise<GetAllOrderResponseResult> {
         let url_ = this.baseUrl + "/Orders/GetAllOrders?";
         if (pageNumber === null)
             throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
@@ -3151,7 +3157,7 @@ export class InternoMicroserviceClient {
         });
     }
 
-    protected processGetAllOrders(response: AxiosResponse): Promise<OrderDetailsPagedResultResult> {
+    protected processGetAllOrders(response: AxiosResponse): Promise<GetAllOrderResponseResult> {
         const status = response.status;
         let _headers: any = {};
         if (response.headers && typeof response.headers === "object") {
@@ -3165,14 +3171,14 @@ export class InternoMicroserviceClient {
             const _responseText = response.data;
             let result200: any = null;
             let resultData200  = _responseText;
-            result200 = OrderDetailsPagedResultResult.fromJS(resultData200);
-            return Promise.resolve<OrderDetailsPagedResultResult>(result200);
+            result200 = GetAllOrderResponseResult.fromJS(resultData200);
+            return Promise.resolve<GetAllOrderResponseResult>(result200);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
-        return Promise.resolve<OrderDetailsPagedResultResult>(null as any);
+        return Promise.resolve<GetAllOrderResponseResult>(null as any);
     }
 
     /**
@@ -5240,9 +5246,8 @@ export interface IAddressDetailsIEnumerableResult {
 
 export class AddressResponse implements IAddressResponse {
     addressID?: string;
-    userID?: string;
-    cityID?: string;
-    areaID?: string;
+    cityName?: string | undefined;
+    areaName?: string | undefined;
     addressLabel?: string | undefined;
     mainAddress?: string | undefined;
     backUpAddress?: string | undefined;
@@ -5262,9 +5267,8 @@ export class AddressResponse implements IAddressResponse {
     init(_data?: any) {
         if (_data) {
             this.addressID = _data["addressID"];
-            this.userID = _data["userID"];
-            this.cityID = _data["cityID"];
-            this.areaID = _data["areaID"];
+            this.cityName = _data["cityName"];
+            this.areaName = _data["areaName"];
             this.addressLabel = _data["addressLabel"];
             this.mainAddress = _data["mainAddress"];
             this.backUpAddress = _data["backUpAddress"];
@@ -5284,9 +5288,8 @@ export class AddressResponse implements IAddressResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["addressID"] = this.addressID;
-        data["userID"] = this.userID;
-        data["cityID"] = this.cityID;
-        data["areaID"] = this.areaID;
+        data["cityName"] = this.cityName;
+        data["areaName"] = this.areaName;
         data["addressLabel"] = this.addressLabel;
         data["mainAddress"] = this.mainAddress;
         data["backUpAddress"] = this.backUpAddress;
@@ -5299,9 +5302,8 @@ export class AddressResponse implements IAddressResponse {
 
 export interface IAddressResponse {
     addressID?: string;
-    userID?: string;
-    cityID?: string;
-    areaID?: string;
+    cityName?: string | undefined;
+    areaName?: string | undefined;
     addressLabel?: string | undefined;
     mainAddress?: string | undefined;
     backUpAddress?: string | undefined;
@@ -6043,6 +6045,7 @@ export class BannerSlideResponse implements IBannerSlideResponse {
     accentColor?: ColorResponse;
     label?: string | undefined;
     imageUrl?: string | undefined;
+    bannerLink?: string | undefined;
     isActive?: boolean;
 
     constructor(data?: IBannerSlideResponse) {
@@ -6064,6 +6067,7 @@ export class BannerSlideResponse implements IBannerSlideResponse {
             this.accentColor = _data["accentColor"] ? ColorResponse.fromJS(_data["accentColor"]) : undefined as any;
             this.label = _data["label"];
             this.imageUrl = _data["imageUrl"];
+            this.bannerLink = _data["bannerLink"];
             this.isActive = _data["isActive"];
         }
     }
@@ -6085,6 +6089,7 @@ export class BannerSlideResponse implements IBannerSlideResponse {
         data["accentColor"] = this.accentColor ? this.accentColor.toJSON() : undefined as any;
         data["label"] = this.label;
         data["imageUrl"] = this.imageUrl;
+        data["bannerLink"] = this.bannerLink;
         data["isActive"] = this.isActive;
         return data;
     }
@@ -6099,6 +6104,7 @@ export interface IBannerSlideResponse {
     accentColor?: ColorResponse;
     label?: string | undefined;
     imageUrl?: string | undefined;
+    bannerLink?: string | undefined;
     isActive?: boolean;
 }
 
@@ -7367,6 +7373,190 @@ export enum DiscountTypeEnum {
     Fixed = "Fixed",
 }
 
+export class GetAllORdersList implements IGetAllORdersList {
+    orderID?: string;
+    orderItemsCount?: number;
+    paymentMethod?: string | undefined;
+    userName?: string | undefined;
+    userEmail?: string | undefined;
+    orderNumber?: string | undefined;
+    orderDate?: Date;
+    subtotal?: number;
+    discountAmount?: number;
+    totalAmount?: number;
+    orderStatus?: OrderStatus;
+
+    constructor(data?: IGetAllORdersList) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.orderID = _data["orderID"];
+            this.orderItemsCount = _data["orderItemsCount"];
+            this.paymentMethod = _data["paymentMethod"];
+            this.userName = _data["userName"];
+            this.userEmail = _data["userEmail"];
+            this.orderNumber = _data["orderNumber"];
+            this.orderDate = _data["orderDate"] ? new Date(_data["orderDate"].toString()) : undefined as any;
+            this.subtotal = _data["subtotal"];
+            this.discountAmount = _data["discountAmount"];
+            this.totalAmount = _data["totalAmount"];
+            this.orderStatus = _data["orderStatus"];
+        }
+    }
+
+    static fromJS(data: any): GetAllORdersList {
+        data = typeof data === 'object' ? data : {};
+        let result = new GetAllORdersList();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["orderID"] = this.orderID;
+        data["orderItemsCount"] = this.orderItemsCount;
+        data["paymentMethod"] = this.paymentMethod;
+        data["userName"] = this.userName;
+        data["userEmail"] = this.userEmail;
+        data["orderNumber"] = this.orderNumber;
+        data["orderDate"] = this.orderDate ? this.orderDate.toISOString() : undefined as any;
+        data["subtotal"] = this.subtotal;
+        data["discountAmount"] = this.discountAmount;
+        data["totalAmount"] = this.totalAmount;
+        data["orderStatus"] = this.orderStatus;
+        return data;
+    }
+}
+
+export interface IGetAllORdersList {
+    orderID?: string;
+    orderItemsCount?: number;
+    paymentMethod?: string | undefined;
+    userName?: string | undefined;
+    userEmail?: string | undefined;
+    orderNumber?: string | undefined;
+    orderDate?: Date;
+    subtotal?: number;
+    discountAmount?: number;
+    totalAmount?: number;
+    orderStatus?: OrderStatus;
+}
+
+export class GetAllOrderResponse implements IGetAllOrderResponse {
+    totalOrders?: number;
+    totalProcessingOrders?: number;
+    totalRevenue?: number;
+    totalProfit?: number;
+    orders?: GetAllORdersList[] | undefined;
+
+    constructor(data?: IGetAllOrderResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.totalOrders = _data["totalOrders"];
+            this.totalProcessingOrders = _data["totalProcessingOrders"];
+            this.totalRevenue = _data["totalRevenue"];
+            this.totalProfit = _data["totalProfit"];
+            if (Array.isArray(_data["orders"])) {
+                this.orders = [] as any;
+                for (let item of _data["orders"])
+                    this.orders!.push(GetAllORdersList.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): GetAllOrderResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new GetAllOrderResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["totalOrders"] = this.totalOrders;
+        data["totalProcessingOrders"] = this.totalProcessingOrders;
+        data["totalRevenue"] = this.totalRevenue;
+        data["totalProfit"] = this.totalProfit;
+        if (Array.isArray(this.orders)) {
+            data["orders"] = [];
+            for (let item of this.orders)
+                data["orders"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IGetAllOrderResponse {
+    totalOrders?: number;
+    totalProcessingOrders?: number;
+    totalRevenue?: number;
+    totalProfit?: number;
+    orders?: GetAllORdersList[] | undefined;
+}
+
+export class GetAllOrderResponseResult implements IGetAllOrderResponseResult {
+    isSuccess?: boolean;
+    errorMessage?: string | undefined;
+    data?: GetAllOrderResponse;
+    statusCode?: number;
+
+    constructor(data?: IGetAllOrderResponseResult) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.isSuccess = _data["isSuccess"];
+            this.errorMessage = _data["errorMessage"];
+            this.data = _data["data"] ? GetAllOrderResponse.fromJS(_data["data"]) : undefined as any;
+            this.statusCode = _data["statusCode"];
+        }
+    }
+
+    static fromJS(data: any): GetAllOrderResponseResult {
+        data = typeof data === 'object' ? data : {};
+        let result = new GetAllOrderResponseResult();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["isSuccess"] = this.isSuccess;
+        data["errorMessage"] = this.errorMessage;
+        data["data"] = this.data ? this.data.toJSON() : undefined as any;
+        data["statusCode"] = this.statusCode;
+        return data;
+    }
+}
+
+export interface IGetAllOrderResponseResult {
+    isSuccess?: boolean;
+    errorMessage?: string | undefined;
+    data?: GetAllOrderResponse;
+    statusCode?: number;
+}
+
 export class GetProductsDto implements IGetProductsDto {
     products?: ProductDetails_vw[] | undefined;
     totalCount?: number;
@@ -7835,122 +8025,6 @@ export interface IOrderDetailsIEnumerableResult {
     statusCode?: number;
 }
 
-export class OrderDetailsPagedResult implements IOrderDetailsPagedResult {
-    items?: OrderDetails[] | undefined;
-    totalCount?: number;
-    pageSize?: number;
-    currentPage?: number;
-    totalPages?: number;
-    hasNextPage?: boolean;
-    hasPreviousPage?: boolean;
-
-    constructor(data?: IOrderDetailsPagedResult) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            if (Array.isArray(_data["items"])) {
-                this.items = [] as any;
-                for (let item of _data["items"])
-                    this.items!.push(OrderDetails.fromJS(item));
-            }
-            this.totalCount = _data["totalCount"];
-            this.pageSize = _data["pageSize"];
-            this.currentPage = _data["currentPage"];
-            this.totalPages = _data["totalPages"];
-            this.hasNextPage = _data["hasNextPage"];
-            this.hasPreviousPage = _data["hasPreviousPage"];
-        }
-    }
-
-    static fromJS(data: any): OrderDetailsPagedResult {
-        data = typeof data === 'object' ? data : {};
-        let result = new OrderDetailsPagedResult();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.items)) {
-            data["items"] = [];
-            for (let item of this.items)
-                data["items"].push(item ? item.toJSON() : undefined as any);
-        }
-        data["totalCount"] = this.totalCount;
-        data["pageSize"] = this.pageSize;
-        data["currentPage"] = this.currentPage;
-        data["totalPages"] = this.totalPages;
-        data["hasNextPage"] = this.hasNextPage;
-        data["hasPreviousPage"] = this.hasPreviousPage;
-        return data;
-    }
-}
-
-export interface IOrderDetailsPagedResult {
-    items?: OrderDetails[] | undefined;
-    totalCount?: number;
-    pageSize?: number;
-    currentPage?: number;
-    totalPages?: number;
-    hasNextPage?: boolean;
-    hasPreviousPage?: boolean;
-}
-
-export class OrderDetailsPagedResultResult implements IOrderDetailsPagedResultResult {
-    isSuccess?: boolean;
-    errorMessage?: string | undefined;
-    data?: OrderDetailsPagedResult;
-    statusCode?: number;
-
-    constructor(data?: IOrderDetailsPagedResultResult) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.isSuccess = _data["isSuccess"];
-            this.errorMessage = _data["errorMessage"];
-            this.data = _data["data"] ? OrderDetailsPagedResult.fromJS(_data["data"]) : undefined as any;
-            this.statusCode = _data["statusCode"];
-        }
-    }
-
-    static fromJS(data: any): OrderDetailsPagedResultResult {
-        data = typeof data === 'object' ? data : {};
-        let result = new OrderDetailsPagedResultResult();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["isSuccess"] = this.isSuccess;
-        data["errorMessage"] = this.errorMessage;
-        data["data"] = this.data ? this.data.toJSON() : undefined as any;
-        data["statusCode"] = this.statusCode;
-        return data;
-    }
-}
-
-export interface IOrderDetailsPagedResultResult {
-    isSuccess?: boolean;
-    errorMessage?: string | undefined;
-    data?: OrderDetailsPagedResult;
-    statusCode?: number;
-}
-
 export class OrderDetailsResult implements IOrderDetailsResult {
     isSuccess?: boolean;
     errorMessage?: string | undefined;
@@ -8001,7 +8075,6 @@ export interface IOrderDetailsResult {
 
 export class OrderItemDetails implements IOrderItemDetails {
     orderItemID?: string;
-    orderID?: string;
     product?: ProductDetails_vw;
     addedDate?: Date;
     quantity?: number;
@@ -8019,7 +8092,6 @@ export class OrderItemDetails implements IOrderItemDetails {
     init(_data?: any) {
         if (_data) {
             this.orderItemID = _data["orderItemID"];
-            this.orderID = _data["orderID"];
             this.product = _data["product"] ? ProductDetails_vw.fromJS(_data["product"]) : undefined as any;
             this.addedDate = _data["addedDate"] ? new Date(_data["addedDate"].toString()) : undefined as any;
             this.quantity = _data["quantity"];
@@ -8037,7 +8109,6 @@ export class OrderItemDetails implements IOrderItemDetails {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["orderItemID"] = this.orderItemID;
-        data["orderID"] = this.orderID;
         data["product"] = this.product ? this.product.toJSON() : undefined as any;
         data["addedDate"] = this.addedDate ? this.addedDate.toISOString() : undefined as any;
         data["quantity"] = this.quantity;
@@ -8048,7 +8119,6 @@ export class OrderItemDetails implements IOrderItemDetails {
 
 export interface IOrderItemDetails {
     orderItemID?: string;
-    orderID?: string;
     product?: ProductDetails_vw;
     addedDate?: Date;
     quantity?: number;

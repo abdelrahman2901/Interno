@@ -1,5 +1,6 @@
 import "./Header.css";
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import {
   Truck,
@@ -18,6 +19,7 @@ import { getApiErrorMessage } from "../../../Core/Shared/getApiErrorMessage";
 import { BannerHeroSkeleton } from "../Shared/SkeletonLoader/SkeletonLoader";
 
 export default function Header() {
+  const navigate = useNavigate();
   const [slide, setSlide] = useState<BannerSlideResponse>();
   const [slides, setSlides] = useState<BannerSlideResponse[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -94,6 +96,16 @@ export default function Header() {
     goToSlide(currentIndex + delta);
   }
 
+  function goToBannerLink(link?: string) {
+    const target = link?.trim();
+    if (!target) return;
+    if (/^https?:\/\//i.test(target)) {
+      window.location.assign(target);
+      return;
+    }
+    navigate(target.startsWith("/") ? target : `/${target}`);
+  }
+
   return (
     <>
       <div className="announcement-bar">
@@ -123,12 +135,20 @@ export default function Header() {
               <p className="hero-subtitle">{slide?.subtitle}</p>
               <div className="hero-buttons">
                 <button
+                  type="button"
                   className="btn-primary "
                   style={{ background: slide?.accentColor?.colorHexCode }}
+                  onClick={() => goToBannerLink(slide?.bannerLink)}
                 >
                   {slide?.cta}
                 </button>
-                <button className="btn-outline">View All</button>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => goToBannerLink("/Home/Products")}
+                >
+                  View All
+                </button>
               </div>
               <div className="slide-dots" role="tablist" aria-label="Hero slides">
                 {slides.map((item, index) => (

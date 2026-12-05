@@ -1,4 +1,5 @@
 using E_Commerce_Inerno.Core.Features.Orders.Query.GetAllOrdersQ;
+using E_Commerce_Inerno.Core.Features.Orders.Query.GetAllOrdersQ.Models;
 using E_Commerce_Inerno.Core.Features.Orders.Query.GetAllUserOrdersQ;
 using E_Commerce_Inerno.Core.Features.Orders.Query.GetOrderByIDQ;
 using E_Commerce_Interno.Domain.Common;
@@ -22,11 +23,8 @@ namespace E_Commerce_Inerno.API.Controllers.OrderControl.Queries
 
         [Authorize(Roles = "Admin")]
         [HttpGet("GetAllOrders")]
-        public async Task<Result<PagedResult<OrderDetails>>> GetAllOrders([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
+        public async Task<Result<GetAllOrderResponse>> GetAllOrders([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
         {
-            Console.WriteLine(User.IsInRole("Admin"));
-            Console.WriteLine(User.Claims.FirstOrDefault(c => c.Type == "Rule")?.Value);
-            Console.WriteLine(User.Claims);
             return await _mediator.Send(new GetAllOrdersQuery(pageNumber, pageSize));
         }
 

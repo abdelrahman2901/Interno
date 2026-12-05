@@ -7,6 +7,8 @@ import {
 } from "../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config, getBannerImageUrl } from "../../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
+import "../../Shared/css/Model.css";
 type props = {
   onClose: () => void;
   bannerIDProps: string | null;
@@ -24,9 +26,11 @@ export default function BannerAdd_UpdateModel({
   );
   const [colors, setColors] = useState<ColorResponse[]>([]);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [isLoading, setIsLoading] = useState(!!bannerIDProps);
   const [isSaving, setIsSaving] = useState(false);
 
   const loadBanner = async () => {
+    setIsLoading(true);
     try {
       const response = await Client.getBannnerByID(bannerIDProps!);
       if (response.data && response.isSuccess) {
@@ -34,6 +38,8 @@ export default function BannerAdd_UpdateModel({
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsLoading(false);
     }
   };
   const loadColors = async () => {
@@ -54,6 +60,8 @@ export default function BannerAdd_UpdateModel({
   useEffect(() => {
     if (bannerIDProps) {
       loadBanner();
+    } else {
+      setIsLoading(false);
     }
   }, [bannerIDProps]);
 
@@ -80,6 +88,7 @@ export default function BannerAdd_UpdateModel({
               banner.accentColor?.colorID ?? null,
               banner.accentColor?.colorHexCode ?? null,
               banner.label,
+              banner.bannerLink ?? null,
               bannerImage,
             )
           : await Client.createBanner(
@@ -91,6 +100,7 @@ export default function BannerAdd_UpdateModel({
               banner.accentColor?.colorID ?? null,
               banner.accentColor?.colorHexCode ?? null,
               banner.label,
+              banner.bannerLink ?? null,
               bannerImage,
             );
         if (response.isSuccess) {
@@ -108,8 +118,12 @@ export default function BannerAdd_UpdateModel({
     <>
       <div className="Custom-modal">
         <div className="Custom-modal-content Custom-modal-large">
+          <ActionBusyOverlay
+            show={isLoading || isSaving}
+            label={isSaving ? "Saving banner…" : "Loading banner…"}
+          />
           <div className="Custom-modal-header">
-            <h3>Add New Banner</h3>
+            <h3>{bannerIDProps ? "Edit Banner" : "Add New Banner"}</h3>
             <button className="modal-close" onClick={onClose}>
               &times;
             </button>
@@ -191,13 +205,28 @@ export default function BannerAdd_UpdateModel({
                   </div>
                 </div>
 
-                {/* <div className="Custom-form-group">
+                <div className="Custom-form-group">
                   <label>Button Link *</label>
                   <input
-                    type="url"
-                    placeholder="e.g., /products?category=women"
+                    type="text"
+                    placeholder="e.g., /Home/Products or https://example.com"
+                    onChange={(e) => {
+                      const bannerLink = e.currentTarget.value;
+                      setBanner(
+                        (prev) =>
+                          new BannerSlideResponse({
+                            ...prev,
+                            bannerLink,
+                          }),
+                      );
+                    }}
+                    value={banner.bannerLink ?? ""}
+                    required
                   />
-                </div> */}
+                  <small className="Custom-form-hint">
+                    Internal path (e.g. /Home/Products) or full URL
+                  </small>
+                </div>
               </div>
 
               <div className="Custom-form-section">

@@ -112,6 +112,8 @@ export default function CategoryDashBoardSection() {
                 }
                 data-id={cat.categoryID}
                 key={cat.categoryID}
+                onClick={() => expendCategory(cat.categoryID!)}
+                      
               >
                 <div className="category-header">
                   <div className="category-info">
@@ -139,7 +141,6 @@ export default function CategoryDashBoardSection() {
                     {(cat.subCategories?.length ?? 0) > 0 && (
                       <span
                         className="expand-icon"
-                        onClick={() => expendCategory(cat.categoryID!)}
                       >
                         ▼
                       </span>

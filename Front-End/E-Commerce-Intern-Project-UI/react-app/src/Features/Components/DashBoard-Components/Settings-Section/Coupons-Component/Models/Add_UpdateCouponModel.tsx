@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { CreateCouponRequest, DiscountTypeEnum, InternoMicroserviceClient, OrderCouponResponse, UpdateCouponRequest } from "../../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../../../Shared/ActionBusyOverlay";
+import "../../../Shared/css/Model.css";
 type props = {
   onClose: () => void;
   CouponIDProps: string | null;
@@ -17,8 +19,10 @@ export default function Add_UpdateCouponModel({
   const [coupon, setCoupon] = useState<OrderCouponResponse>(
     new OrderCouponResponse(),
   );
+  const [isLoading, setIsLoading] = useState(!!CouponIDProps);
   const [isSaving, setIsSaving] = useState(false);
   const loadCouponDetails = async () => {
+    setIsLoading(true);
     try {
       const list = await Client.orderCouponGET();
       const response = {
@@ -30,18 +34,21 @@ export default function Add_UpdateCouponModel({
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsLoading(false);
     }
   };
   useEffect(() => {
-    console.log(CouponIDProps);
-
     if (CouponIDProps) {
       loadCouponDetails();
+    } else {
+      setIsLoading(false);
     }
   }, [CouponIDProps]);
 
   async function onSaveCoupon(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isLoading || isSaving) return;
     setIsSaving(true);
     try {
       if (CouponIDProps) {
@@ -84,8 +91,12 @@ export default function Add_UpdateCouponModel({
     <>
       <div className="Custom-modal">
         <div className="Custom-modal-content">
+          <ActionBusyOverlay
+            show={isLoading || isSaving}
+            label={isSaving ? "Saving coupon…" : "Loading coupon…"}
+          />
           <div className="Custom-modal-header">
-            <h3>Add New Coupon</h3>
+            <h3>{CouponIDProps ? "Edit Coupon" : "Add New Coupon"}</h3>
             <button className="modal-close" onClick={onClose}>
               &times;
             </button>
@@ -109,6 +120,7 @@ export default function Add_UpdateCouponModel({
                   }}
                   value={coupon.couponCode}
                   placeholder="e.g., WELCOME10, SAVE20"
+                  disabled={isLoading || isSaving}
                 />
                 <small className="Custom-form-hint">
                   Letters and numbers only, no spaces
@@ -192,7 +204,11 @@ export default function Add_UpdateCouponModel({
               <button type="button" className="btn-secondary" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn-primary" disabled={isSaving}>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={isLoading || isSaving}
+              >
                 {isSaving ? "Saving…" : "Save Coupon"}
               </button>
             </div>

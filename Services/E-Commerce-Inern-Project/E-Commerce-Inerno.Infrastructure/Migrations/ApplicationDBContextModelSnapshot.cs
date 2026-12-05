@@ -256,6 +256,10 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("BannerLink")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("CTA")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -440,12 +444,6 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("AddressID")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<decimal>("DiscountAmount")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<Guid?>("OrderCouponID")
                         .HasMaxLength(100)
                         .HasColumnType("uniqueidentifier");
@@ -471,20 +469,11 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("Subtotal")
-                        .HasMaxLength(50)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("TotalAmount")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<Guid>("UserID")
                         .HasMaxLength(100)
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("OrderID");
-
-                    b.HasIndex("AddressID");
 
                     b.HasIndex("OrderCouponID");
 
@@ -908,12 +897,6 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
 
             modelBuilder.Entity("E_Commerce_Interno.Domain.Entity.Order", b =>
                 {
-                    b.HasOne("E_Commerce_Interno.Domain.Entity.Address", "Address")
-                        .WithMany("orders")
-                        .HasForeignKey("AddressID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
                     b.HasOne("E_Commerce_Interno.Domain.Entity.OrderCoupons", "OrderCoupon")
                         .WithMany("orders")
                         .HasForeignKey("OrderCouponID")
@@ -936,8 +919,6 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
-
-                    b.Navigation("Address");
 
                     b.Navigation("OrderCoupon");
 
@@ -1052,11 +1033,6 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("E_Commerce_Interno.Domain.Entity.Address", b =>
-                {
-                    b.Navigation("orders");
                 });
 
             modelBuilder.Entity("E_Commerce_Interno.Domain.Entity.ApplicationRole", b =>

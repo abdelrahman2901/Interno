@@ -1,5 +1,6 @@
 .Custom-dashboard-container {
   display: flex;
+  align-items: stretch;
   min-height: 100vh;
 }
 .main-content {
@@ -237,13 +238,15 @@
 /* SideBar css */
 .sidebar {
   width: 260px;
+  flex-shrink: 0;
   background: #2c2c2c;
   color: #f0e8e0;
   display: flex;
   flex-direction: column;
   position: relative;
-  height: 100vh;
-  /* overflow-y: auto; */
+  align-self: stretch;
+  min-height: 100vh;
+  height: auto;
 }
 .sub {
   margin-left: 20px;
