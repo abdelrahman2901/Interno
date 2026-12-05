@@ -176,10 +176,10 @@ export default function OrderDetailsModal({ orderIDProps, onClose }: props) {
                     <td>
                       <strong>
                         $
-                        {((orderItem.product?.salePrice !== 0
+                        {(((orderItem.product?.salePrice !== 0
                           ? orderItem.product?.salePrice
                           : orderItem.product?.price) ?? 0) *
-                          (orderItem.quantity ?? 0)}
+                          ((orderItem.quantity ?? 0))).toFixed(2)}
                       </strong>
                     </td>
                   </tr>
@@ -199,7 +199,7 @@ export default function OrderDetailsModal({ orderIDProps, onClose }: props) {
             </div>
             <div className="order-details-summary-row order-details-summary-row--total">
               <span>Total:</span>
-              <strong>${orderDetails.totalAmount}</strong>
+              <strong>${orderDetails.totalAmount?.toFixed(2)}</strong>
             </div>
           </div>
         </div>

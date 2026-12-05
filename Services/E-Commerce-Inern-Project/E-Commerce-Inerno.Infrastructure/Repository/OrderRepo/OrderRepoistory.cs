@@ -160,6 +160,82 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderRepo
                 };
         }
 
+        public async Task<OrderDetailsResponse?> GetOrderDetailsByID(Guid OrderID, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var query =
+                    from o in _context.Orders.AsNoTracking()
+                    where o.OrderID == OrderID
+                    let shippingCost = o.ShippingCosts == null ? 0m : o.ShippingCosts.ShippingCost
+                    let subtotal = o.OrderItems
+                        .Where(i => !i.IsDeleted)
+                        .Sum(i => (decimal?)((i.Product.SalePrice != null && i.Product.SalePrice != 0
+                            ? i.Product.SalePrice.Value
+                            : i.Product.Price) * i.Quantity)) ?? 0m
+                    let discountAmount = o.OrderCoupon == null || o.OrderCoupon.IsDeleted
+                        ? 0m
+                        : o.OrderCoupon.DiscountType == DiscountTypeEnum.Percentage
+                            ? subtotal * o.OrderCoupon.Discount / 100m
+                            : o.OrderCoupon.Discount
+                    let totalAmount = subtotal + shippingCost - discountAmount
+                    select new OrderDetailsResponse
+                    {
+                        OrderID = o.OrderID,
+                        OrderNumber = o.OrderNumber,
+                        OrderDate = o.OrderDate,
+                        OrderStatus = o.OrderStatus,
+                        PaymentMethod = o.Payment.PaymentMethod.ToString(),
+                        UserName = o.User.PersonName,
+                        UserEmail = o.User.Email,
+                        Address = o.User.Addresses
+                            .Where(a => !a.IsDeleted)
+                            .OrderByDescending(a => a.IsDefault)
+                            .Select(a => new OrderAddressResponse
+                            {
+                                CityName = a.City.CityName,
+                                AreaName = a.Area.AreaName,
+                                AddressLabel = a.AddressLabel,
+                                MainAddress = a.MainAddress,
+                                BackUpPhoneNumber = a.BackUpPhoneNumber
+                            })
+                            .FirstOrDefault(),
+                        Subtotal = subtotal,
+                        DiscountAmount = discountAmount,
+                        ShippingCosts = new OrderShippingResponse { ShippingCost = shippingCost },
+                        TotalAmount = totalAmount < 0 ? 0m : totalAmount,
+                        OrderItems = o.OrderItems
+                            .Where(i => !i.IsDeleted)
+                            .Select(i => new OrderItemResponse
+                            {
+                                OrderItemID = i.OrderItemID,
+                                Quantity = i.Quantity,
+                                Product = new OrderItemProductResponse
+                                {
+                                    ProductID = i.Product.ProductID,
+                                    ProductName = i.Product.ProductName,
+                                    Price = i.Product.Price,
+                                    SalePrice = i.Product.SalePrice,
+                                    SizeName = i.Product.Size.SizeName,
+                                    ColorName = i.Product.Color.ColorName ?? i.Product.Color.ColorHexCode,
+                                    ProductImageUrl = i.Product.ProductImageUrl
+                                }
+                            })
+                    };
+
+                return await query.FirstOrDefaultAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error Occured While GetOrderDetailsByID Exception: {Message}", ex.Message);
+                if (ex.InnerException != null)
+                {
+                    _logger.LogError("Error Occured While GetOrderDetailsByID InnerException: {Message}", ex.InnerException.Message);
+                }
+                return null;
+            }
+        }
+
         public async Task<IEnumerable<Order>> GetAllUserOrders(Guid UserID)
         {
             try
