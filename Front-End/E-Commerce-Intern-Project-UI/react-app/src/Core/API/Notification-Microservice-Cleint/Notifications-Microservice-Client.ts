@@ -75,6 +75,62 @@ export class NotificationsMicroserviceClient {
     }
 
     /**
+     * @param body (optional) 
+     * @return OK
+     */
+    createNotification(body: CreateNotificationRequest | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+        let url_ = this.baseUrl + "/Notifications/CreateNotification";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "POST",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            cancelToken
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processCreateNotification(_response);
+        });
+    }
+
+    protected processCreateNotification(response: AxiosResponse): Promise<BooleanResult> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = BooleanResult.fromJS(resultData200);
+            return Promise.resolve<BooleanResult>(result200);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<BooleanResult>(null as any);
+    }
+
+    /**
      * @return OK
      */
     getUserNotifications( cancelToken?: CancelToken): Promise<NotificationResponseIEnumerableResult> {
@@ -277,6 +333,46 @@ export interface IBooleanResult {
     errorMessage?: string | undefined;
     data?: boolean;
     statusCode?: number;
+}
+
+export class CreateNotificationRequest implements ICreateNotificationRequest {
+    userID?: string;
+    message?: string | undefined;
+
+    constructor(data?: ICreateNotificationRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userID = _data["userID"];
+            this.message = _data["message"];
+        }
+    }
+
+    static fromJS(data: any): CreateNotificationRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateNotificationRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userID"] = this.userID;
+        data["message"] = this.message;
+        return data;
+    }
+}
+
+export interface ICreateNotificationRequest {
+    userID?: string;
+    message?: string | undefined;
 }
 
 export class NotificationResponse implements INotificationResponse {

@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using Microservice_Notifications.Application.Features.Notification.Command.CreateNotifcationCmd;
+using Microservice_Notifications.Domain.Entity;
 using Microservice_Notifications.Domain.RepositoryContracts.INotificationsRepo;
-using Microservice_Notifications.Entity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RabbitMQ.Client;

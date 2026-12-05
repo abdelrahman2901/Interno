@@ -52,11 +52,21 @@ namespace Microservice_Audit.Infrastructure.Repository.AuditRepo
             }
         }
 
-        public async Task<IEnumerable<Audit>> GetAudits()
+        public async Task<(IEnumerable<Audit> Items, int TotalCount)> GetAudits(int pageNumber, int pageSize)
         {
             try
             {
-                return await _Context.Audit.AsNoTracking().ToListAsync();
+                var query = _Context.Audit.AsNoTracking();
+
+                var totalCount = await query.CountAsync();
+
+                var items = await query
+                    .OrderByDescending(a => a.CreatedAt)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+
+                return (items, totalCount);
             }
             catch (Exception ex)
             {
@@ -65,7 +75,7 @@ namespace Microservice_Audit.Infrastructure.Repository.AuditRepo
                 {
                     _logger.LogError("Error Occured In GetAudits InnerException  : {message}", ex.InnerException.Message);
                 }
-                return [];
+                return ([], 0);
             }
         }
 

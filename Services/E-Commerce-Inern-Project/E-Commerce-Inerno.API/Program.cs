@@ -51,9 +51,15 @@ builder.Services.AddCors(options =>
 });
 
 // HttpClients for local HTTPS dual-boot (Audit / Notification microservices)
+var internalApiKey = builder.Configuration["InternalApiKey"];
+
 builder.Services.AddHttpClient<CreateAuditClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["AuditService:BaseUrl"]!);
+    if (!string.IsNullOrWhiteSpace(internalApiKey))
+    {
+        client.DefaultRequestHeaders.Add("X-Internal-Api-Key", internalApiKey);
+    }
 }).
 AddPolicyHandler((serviceProvider, request) =>
 {
@@ -75,6 +81,10 @@ builder.Services.AddHttpClient<PaymobHttpClient>()
 builder.Services.AddHttpClient<CreateNotificationClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["NotificationsService:BaseUrl"]!);
+    if (!string.IsNullOrWhiteSpace(internalApiKey))
+    {
+        client.DefaultRequestHeaders.Add("X-Internal-Api-Key", internalApiKey);
+    }
 })
     .AddPolicyHandler((serviceProvider, request) =>
 {

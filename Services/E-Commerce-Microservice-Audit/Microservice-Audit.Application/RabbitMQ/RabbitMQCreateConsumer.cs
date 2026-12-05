@@ -66,7 +66,6 @@ namespace Microservice_Audit.Application.RabbitMQ
                     var scope=_ServiceFactory.CreateScope();
                     var AuditService = scope.ServiceProvider.GetRequiredService<IAuditService>();
                     var NotifeResult = await AuditService.CreateAudit(Request);
-
                 }
             };
 

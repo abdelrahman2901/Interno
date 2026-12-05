@@ -24,10 +24,20 @@ export class AuditMicroserviceClient {
     }
 
     /**
+     * @param pageNumber (optional) 
+     * @param pageSize (optional) 
      * @return OK
      */
-    getAllAudit( cancelToken?: CancelToken): Promise<AuditResponseIEnumerableResult> {
-        let url_ = this.baseUrl + "/Audit/GetAllAudit";
+    getAllAudit(pageNumber: number | undefined, pageSize: number | undefined, cancelToken?: CancelToken): Promise<AuditResponsePagedResultResult> {
+        let url_ = this.baseUrl + "/Audit/GetAllAudit?";
+        if (pageNumber === null)
+            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "pageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -50,7 +60,7 @@ export class AuditMicroserviceClient {
         });
     }
 
-    protected processGetAllAudit(response: AxiosResponse): Promise<AuditResponseIEnumerableResult> {
+    protected processGetAllAudit(response: AxiosResponse): Promise<AuditResponsePagedResultResult> {
         const status = response.status;
         let _headers: any = {};
         if (response.headers && typeof response.headers === "object") {
@@ -64,15 +74,98 @@ export class AuditMicroserviceClient {
             const _responseText = response.data;
             let result200: any = null;
             let resultData200  = _responseText;
-            result200 = AuditResponseIEnumerableResult.fromJS(resultData200);
-            return Promise.resolve<AuditResponseIEnumerableResult>(result200);
+            result200 = AuditResponsePagedResultResult.fromJS(resultData200);
+            return Promise.resolve<AuditResponsePagedResultResult>(result200);
 
         } else if (status !== 200 && status !== 204) {
             const _responseText = response.data;
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
         }
-        return Promise.resolve<AuditResponseIEnumerableResult>(null as any);
+        return Promise.resolve<AuditResponsePagedResultResult>(null as any);
     }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    createAudit(body: CreateAuditRequest | undefined, cancelToken?: CancelToken): Promise<BooleanResult> {
+        let url_ = this.baseUrl + "/Audit/CreateAudit";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "POST",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            cancelToken
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processCreateAudit(_response);
+        });
+    }
+
+    protected processCreateAudit(response: AxiosResponse): Promise<BooleanResult> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+            result200 = BooleanResult.fromJS(resultData200);
+            return Promise.resolve<BooleanResult>(result200);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<BooleanResult>(null as any);
+    }
+}
+
+export enum ActionTypeEnum {
+    Create = "Create",
+    Update = "Update",
+    Delete = "Delete",
+    Login = "Login",
+    Logout = "Logout",
+    Register = "Register",
+    ChangePassword = "ChangePassword",
+    ResetPassword = "ResetPassword",
+    AssignRole = "AssignRole",
+    RemoveRole = "RemoveRole",
+    Blocked = "Blocked",
+    Approve = "Approve",
+    Reject = "Reject",
+    Submit = "Submit",
+    Cancel = "Cancel",
+    Complete = "Complete",
+    Archive = "Archive",
+    Restore = "Restore",
+    SoftDelete = "SoftDelete",
+    HardDelete = "HardDelete",
+    StatusChanged = "StatusChanged",
+    FailedAttempt = "FailedAttempt",
+    UnauthorizedAccess = "UnauthorizedAccess",
+    ForbiddenAction = "ForbiddenAction",
 }
 
 export class AuditResponse implements IAuditResponse {
@@ -143,13 +236,81 @@ export interface IAuditResponse {
     newValues?: string | undefined;
 }
 
-export class AuditResponseIEnumerableResult implements IAuditResponseIEnumerableResult {
+export class AuditResponsePagedResult implements IAuditResponsePagedResult {
+    items?: AuditResponse[] | undefined;
+    totalCount?: number;
+    pageSize?: number;
+    currentPage?: number;
+    totalPages?: number;
+    hasNextPage?: boolean;
+    hasPreviousPage?: boolean;
+
+    constructor(data?: IAuditResponsePagedResult) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(AuditResponse.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+            this.pageSize = _data["pageSize"];
+            this.currentPage = _data["currentPage"];
+            this.totalPages = _data["totalPages"];
+            this.hasNextPage = _data["hasNextPage"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+        }
+    }
+
+    static fromJS(data: any): AuditResponsePagedResult {
+        data = typeof data === 'object' ? data : {};
+        let result = new AuditResponsePagedResult();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["totalCount"] = this.totalCount;
+        data["pageSize"] = this.pageSize;
+        data["currentPage"] = this.currentPage;
+        data["totalPages"] = this.totalPages;
+        data["hasNextPage"] = this.hasNextPage;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        return data;
+    }
+}
+
+export interface IAuditResponsePagedResult {
+    items?: AuditResponse[] | undefined;
+    totalCount?: number;
+    pageSize?: number;
+    currentPage?: number;
+    totalPages?: number;
+    hasNextPage?: boolean;
+    hasPreviousPage?: boolean;
+}
+
+export class AuditResponsePagedResultResult implements IAuditResponsePagedResultResult {
     isSuccess?: boolean;
     errorMessage?: string | undefined;
-    data?: AuditResponse[] | undefined;
+    data?: AuditResponsePagedResult;
     statusCode?: number;
 
-    constructor(data?: IAuditResponseIEnumerableResult) {
+    constructor(data?: IAuditResponsePagedResultResult) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -162,18 +323,14 @@ export class AuditResponseIEnumerableResult implements IAuditResponseIEnumerable
         if (_data) {
             this.isSuccess = _data["isSuccess"];
             this.errorMessage = _data["errorMessage"];
-            if (Array.isArray(_data["data"])) {
-                this.data = [] as any;
-                for (let item of _data["data"])
-                    this.data!.push(AuditResponse.fromJS(item));
-            }
+            this.data = _data["data"] ? AuditResponsePagedResult.fromJS(_data["data"]) : undefined as any;
             this.statusCode = _data["statusCode"];
         }
     }
 
-    static fromJS(data: any): AuditResponseIEnumerableResult {
+    static fromJS(data: any): AuditResponsePagedResultResult {
         data = typeof data === 'object' ? data : {};
-        let result = new AuditResponseIEnumerableResult();
+        let result = new AuditResponsePagedResultResult();
         result.init(data);
         return result;
     }
@@ -182,21 +339,117 @@ export class AuditResponseIEnumerableResult implements IAuditResponseIEnumerable
         data = typeof data === 'object' ? data : {};
         data["isSuccess"] = this.isSuccess;
         data["errorMessage"] = this.errorMessage;
-        if (Array.isArray(this.data)) {
-            data["data"] = [];
-            for (let item of this.data)
-                data["data"].push(item ? item.toJSON() : undefined as any);
-        }
+        data["data"] = this.data ? this.data.toJSON() : undefined as any;
         data["statusCode"] = this.statusCode;
         return data;
     }
 }
 
-export interface IAuditResponseIEnumerableResult {
+export interface IAuditResponsePagedResultResult {
     isSuccess?: boolean;
     errorMessage?: string | undefined;
-    data?: AuditResponse[] | undefined;
+    data?: AuditResponsePagedResult;
     statusCode?: number;
+}
+
+export class BooleanResult implements IBooleanResult {
+    isSuccess?: boolean;
+    errorMessage?: string | undefined;
+    data?: boolean;
+    statusCode?: number;
+
+    constructor(data?: IBooleanResult) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.isSuccess = _data["isSuccess"];
+            this.errorMessage = _data["errorMessage"];
+            this.data = _data["data"];
+            this.statusCode = _data["statusCode"];
+        }
+    }
+
+    static fromJS(data: any): BooleanResult {
+        data = typeof data === 'object' ? data : {};
+        let result = new BooleanResult();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["isSuccess"] = this.isSuccess;
+        data["errorMessage"] = this.errorMessage;
+        data["data"] = this.data;
+        data["statusCode"] = this.statusCode;
+        return data;
+    }
+}
+
+export interface IBooleanResult {
+    isSuccess?: boolean;
+    errorMessage?: string | undefined;
+    data?: boolean;
+    statusCode?: number;
+}
+
+export class CreateAuditRequest implements ICreateAuditRequest {
+    createdByUser?: string;
+    actionType?: ActionTypeEnum;
+    entityName?: string | undefined;
+    oldValues?: string | undefined;
+    newValues?: string | undefined;
+
+    constructor(data?: ICreateAuditRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.createdByUser = _data["createdByUser"];
+            this.actionType = _data["actionType"];
+            this.entityName = _data["entityName"];
+            this.oldValues = _data["oldValues"];
+            this.newValues = _data["newValues"];
+        }
+    }
+
+    static fromJS(data: any): CreateAuditRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateAuditRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["createdByUser"] = this.createdByUser;
+        data["actionType"] = this.actionType;
+        data["entityName"] = this.entityName;
+        data["oldValues"] = this.oldValues;
+        data["newValues"] = this.newValues;
+        return data;
+    }
+}
+
+export interface ICreateAuditRequest {
+    createdByUser?: string;
+    actionType?: ActionTypeEnum;
+    entityName?: string | undefined;
+    oldValues?: string | undefined;
+    newValues?: string | undefined;
 }
 
 export class SwaggerException extends Error {

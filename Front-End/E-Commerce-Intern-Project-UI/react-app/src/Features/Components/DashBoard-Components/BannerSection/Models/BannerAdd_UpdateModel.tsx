@@ -9,6 +9,7 @@ import { API, config, getBannerImageUrl } from "../../../../../Core/Shared/API-U
 import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessage";
 import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
 import "../../Shared/css/Model.css";
+import { startLenis, stopLenis } from "../../../../../hooks/useLenis";
 type props = {
   onClose: () => void;
   bannerIDProps: string | null;
@@ -28,6 +29,11 @@ export default function BannerAdd_UpdateModel({
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(!!bannerIDProps);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    stopLenis();
+    return () => startLenis();
+  }, []);
 
   const loadBanner = async () => {
     setIsLoading(true);
@@ -116,7 +122,7 @@ export default function BannerAdd_UpdateModel({
   }
   return (
     <>
-      <div className="Custom-modal">
+      <div className="Custom-modal" data-lenis-prevent>
         <div className="Custom-modal-content Custom-modal-large">
           <ActionBusyOverlay
             show={isLoading || isSaving}

@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using MediatR;
 using Microservice_Notifications.Domain.Common;
+using Microservice_Notifications.Domain.Entity;
 using Microservice_Notifications.Domain.RepositoryContracts.INotificationsRepo;
-using Microservice_Notifications.Entity;
 
 namespace Microservice_Notifications.Application.Features.Notification.Command.CreateNotifcationCmd;
 
