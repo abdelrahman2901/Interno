@@ -1,12 +1,13 @@
-﻿using E_Commerce_Inerno.Core.RepositoryContracts.IOrdersRepo;
+﻿using E_Commerce_Inerno.Core.Features.Orders.Query.GetAllOrdersQ.Models;
+using E_Commerce_Inerno.Core.RepositoryContracts.IOrdersRepo;
 using E_Commerce_Interno.Domain.Common;
-using E_Commerce_Interno.Domain.DTO.OrderDTO;
+using E_Commerce_Interno.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace E_Commerce_Inerno.Core.Features.Orders.Query.GetAllOrdersQ
 {
-    public class GetAllOrdersHandler : IRequestHandler<GetAllOrdersQuery, Result<PagedResult<OrderDetails>>>
+    public class GetAllOrdersHandler : IRequestHandler<GetAllOrdersQuery, Result<GetAllOrderResponse>>
     {
         private readonly IOrdersRepository _ordersRepository;
 
@@ -15,39 +16,56 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Query.GetAllOrdersQ
             _ordersRepository = ordersRepository;
         }
 
-        public async Task<Result<PagedResult<OrderDetails>>> Handle(GetAllOrdersQuery request, CancellationToken cancellationToken)
+        public async Task<Result<GetAllOrderResponse>> Handle(GetAllOrdersQuery request, CancellationToken cancellationToken)
         {
             var pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
             var pageSize = request.PageSize < 1 ? 20 : request.PageSize;
 
             var query = _ordersRepository.GetAllOrdersQuery();
-            var totalCount = await query.CountAsync(cancellationToken);
-            if (totalCount == 0)
+
+            var stats = await query
+                .GroupBy(_ => 1)
+                .Select(g => new
+                {
+                    TotalOrders = g.Count(),
+                    TotalProcessingOrders = g.Count(o => o.OrderStatus == OrderStatus.Processing),
+                    TotalRevenue = g.Sum(o => o.TotalAmount),
+                    TotalDiscount = g.Sum(o => o.DiscountAmount)
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (stats is null)
             {
-                return Result<PagedResult<OrderDetails>>.NotFound("Orders Wasnt Found.");
+                return Result<GetAllOrderResponse>.NotFound("Orders Wasnt Found.");
             }
 
-            var items = await query
+            var orders = await query
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
+                .Select(o => new GetAllORdersList
+                {
+                    OrderID = o.OrderID,
+                    OrderItemsCount = o.OrderItems.Count(i => !i.IsDeleted),
+                    PaymentMethod = o.PaymentMethod,
+                    UserName = o.UserName,
+                    UserEmail = o.UserEmail,
+                    OrderNumber = o.OrderNumber,
+                    OrderDate = o.OrderDate,
+                    Subtotal = o.Subtotal,
+                    DiscountAmount = o.DiscountAmount,
+                    TotalAmount = o.TotalAmount,
+                    OrderStatus = o.OrderStatus
+                })
                 .ToListAsync(cancellationToken);
 
-            foreach (var order in items)
+            return Result<GetAllOrderResponse>.Success(new GetAllOrderResponse
             {
-                if (order.OrderItems == null) continue;
-                foreach (var orderItem in order.OrderItems)
-                {
-                    if (orderItem.Product == null) continue;
-                    var avg = orderItem.Product.Rating;
-                    var count = orderItem.Product.TotalRating;
-                    orderItem.Product.Rating = count == 0
-                        ? 0
-                        : CalculateRatingCls.CalcuateTheRating(count, avg);
-                }
-            }
-
-            return Result<PagedResult<OrderDetails>>.Success(
-                PagedResult<OrderDetails>.Create(items, totalCount, pageNumber, pageSize));
+                TotalOrders = stats.TotalOrders,
+                TotalProcessingOrders = stats.TotalProcessingOrders,
+                TotalRevenue = stats.TotalRevenue,
+                TotalProfit = stats.TotalRevenue - stats.TotalDiscount,
+                Orders = orders
+            });
         }
     }
 }

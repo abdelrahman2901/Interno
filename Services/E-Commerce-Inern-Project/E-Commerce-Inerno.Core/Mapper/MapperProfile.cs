@@ -41,6 +41,7 @@ using E_Commerce_Interno.Domain.DTO.SizeDTO;
 using E_Commerce_Interno.Domain.DTO.UserDTO;
 using E_Commerce_Interno.Domain.DTO.WishListDTO;
 using E_Commerce_Interno.Domain.Entity;
+using E_Commerce_Interno.Domain.Enums;
 using E_Commerce_Interno.Domain.ViewEntites;
 using E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser;
 using E_Commerce_Inerno.Core.Features.Auth.Commands.UpdateUser;
@@ -95,7 +96,9 @@ namespace E_Commerce_Inerno.Core.Mapper
 
 
             //Address
-            CreateMap<Address, AddressResponse>();
+            CreateMap<Address, AddressResponse>()
+                .ForMember(dest => dest.CityName, opt => opt.MapFrom(src => src.City.CityName))
+                .ForMember(dest => dest.AreaName, opt => opt.MapFrom(src => src.Area.AreaName));
             CreateMap<CreateAddressRequest, Address>().ForMember(dest => dest.AddressID, opt => opt.MapFrom(src => Guid.NewGuid()));
             CreateMap<UpdateAddressRequest, Address>();
             CreateMap<Address, AddressDetails>().ForMember(dest => dest.CityName, opt => opt.MapFrom(src => src.City.CityName))
@@ -142,23 +145,37 @@ namespace E_Commerce_Inerno.Core.Mapper
                 .ForMember(dest => dest.OrderDate, opt => opt.MapFrom(src => DateTime.Now))
                 .ForMember(dest => dest.OrderNumber, opt => opt.MapFrom(src => $"ORD-{DateTime.Now.Year}-{Guid.NewGuid().ToString().Substring(0, 4)}"));
             CreateMap<Order, OrderDetails>()
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address))
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.User.Addresses
+                    .Where(a => !a.IsDeleted)
+                    .OrderByDescending(a => a.IsDefault)
+                    .FirstOrDefault()))
                 .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User.Email))
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.PersonName))
                 .ForMember(dest => dest.OrderItems, opt => opt.MapFrom(src => src.OrderItems))
                 .ForMember(dest => dest.PaymentMethod, opt => opt.MapFrom(src => src.Payment.PaymentMethod))
                 .ForMember(dest => dest.OrderCoupon, opt => opt.MapFrom(src => src.OrderCoupon))
-                .ForMember(dest => dest.ShippingCosts, opt => opt.MapFrom(src => src.ShippingCosts));
+                .ForMember(dest => dest.ShippingCosts, opt => opt.MapFrom(src => src.ShippingCosts))
+                .AfterMap((src, dest) =>
+                {
+                    var (subtotal, discountAmount, totalAmount) = CalculateOrderTotals(src);
+                    dest.Subtotal = subtotal;
+                    dest.DiscountAmount = discountAmount;
+                    dest.TotalAmount = totalAmount;
+                });
             CreateMap<UpdateOrderRequest, Order>()
                 .ForMember(dest => dest.PaymentID, opt => opt.Ignore())
                 .ForMember(dest => dest.OrderDate, opt => opt.Ignore())
-                .ForMember(dest => dest.TotalAmount, opt => opt.Ignore())
-                .ForMember(dest => dest.Subtotal, opt => opt.Ignore())
-                .ForMember(dest => dest.DiscountAmount, opt => opt.Ignore())
                 .ForMember(dest => dest.OrderCouponID, opt => opt.Ignore())
                 .ForMember(dest => dest.OrderNumber, opt => opt.Ignore())
                 .ForMember(dest => dest.UserID, opt => opt.Ignore());
-            CreateMap<Order, OrderResponse>();
+            CreateMap<Order, OrderResponse>()
+                .AfterMap((src, dest) =>
+                {
+                    var (subtotal, discountAmount, totalAmount) = CalculateOrderTotals(src);
+                    dest.Subtotal = subtotal;
+                    dest.DiscountAmount = discountAmount;
+                    dest.TotalAmount = totalAmount;
+                });
 
             //OrderItem
             CreateMap<OrderItemRequest, OrderItems>().ForMember(r => r.OrderItemID, opt => opt.MapFrom(src => Guid.NewGuid()));
@@ -189,6 +206,25 @@ namespace E_Commerce_Inerno.Core.Mapper
             CreateMap<ProductRates, ProductRateResponse>()
                 .ForMember(dest => dest.Product, opt => opt.MapFrom(src => src.Product));
 
+        }
+
+        private static decimal UnitPrice(Product product)
+            => product.SalePrice is not null && product.SalePrice != 0 ? product.SalePrice.Value : product.Price;
+
+        private static (decimal Subtotal, decimal DiscountAmount, decimal TotalAmount) CalculateOrderTotals(Order order)
+        {
+            var subtotal = order.OrderItems
+                .Where(i => !i.IsDeleted)
+                .Sum(i => UnitPrice(i.Product) * i.Quantity);
+
+            var discountAmount = order.OrderCoupon == null || order.OrderCoupon.IsDeleted
+                ? 0m
+                : order.OrderCoupon.DiscountType == DiscountTypeEnum.Percentage
+                    ? subtotal * order.OrderCoupon.Discount / 100m
+                    : order.OrderCoupon.Discount;
+
+            var totalAmount = Math.Max(0m, subtotal + (order.ShippingCosts?.ShippingCost ?? 0m) - discountAmount);
+            return (subtotal, discountAmount, totalAmount);
         }
     }
 }

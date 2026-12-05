@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { CityRequest, CityResponse, CityUpdateRequest, InternoMicroserviceClient } from "../../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../../../Shared/ActionBusyOverlay";
+import "../../../Shared/css/Model.css";
 type props = {
   cityIDProps: string | null;
   onCloseModel: () => void;
@@ -16,8 +18,10 @@ export default function Add_UpdateCityModel({
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [city, setCity] = useState<CityResponse>(new CityResponse());
   const [error, setError] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(!!cityIDProps);
   const [isSaving, setIsSaving] = useState(false);
   const loadCityDetails = async () => {
+    setIsLoading(true);
     try {
       const response = await Client.cities(cityIDProps!);
       if (response.isSuccess) {
@@ -25,11 +29,15 @@ export default function Add_UpdateCityModel({
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsLoading(false);
     }
   };
   useEffect(() => {
     if (cityIDProps) {
       loadCityDetails();
+    } else {
+      setIsLoading(false);
     }
   }, [cityIDProps]);
 
@@ -65,6 +73,7 @@ export default function Add_UpdateCityModel({
     }
   }
   async function SaveCity() {
+    if (isLoading || isSaving) return;
     setIsSaving(true);
     try {
       if (cityIDProps) {
@@ -80,8 +89,12 @@ export default function Add_UpdateCityModel({
     <>
       <div className="Custom-modal">
         <div className="Custom-modal-content">
+          <ActionBusyOverlay
+            show={isLoading || isSaving}
+            label={isSaving ? "Saving city…" : "Loading city…"}
+          />
           <div className="Custom-modal-header">
-            <h3>Add New City</h3>
+            <h3>{cityIDProps ? "Edit City" : "Add New City"}</h3>
             <button className="modal-close" onClick={onCloseModel}>
               &times;
             </button>
@@ -101,6 +114,7 @@ export default function Add_UpdateCityModel({
                         new CityResponse({ ...prev, cityName: cityName }),
                     );
                   }}
+                  disabled={isLoading || isSaving}
                 />
                 <span className="error">{error}</span>
               </div>
@@ -117,7 +131,7 @@ export default function Add_UpdateCityModel({
                 type="button"
                 className="btn-primary"
                 onClick={SaveCity}
-                disabled={isSaving}
+                disabled={isLoading || isSaving}
               >
                 {isSaving ? "Saving…" : "Save City"}
               </button>

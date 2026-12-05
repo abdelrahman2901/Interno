@@ -34,10 +34,6 @@ if (!int.TryParse(downstreamPortText, out var downstreamPort))
         $"DOWNSTREAM_PORT '{downstreamPortText}' is not a valid port.");
 }
 
-var useHttps = downstreamScheme.Equals("https", StringComparison.OrdinalIgnoreCase);
-var trustDevCertificate = useHttps
-    && downstreamHost.Equals("localhost", StringComparison.OrdinalIgnoreCase);
-
 var ocelotPath = Path.Combine(builder.Environment.ContentRootPath, "ocelot.json");
 var ocelot = JsonNode.Parse(await File.ReadAllTextAsync(ocelotPath))!.AsObject();
 
@@ -45,18 +41,34 @@ foreach (var routeNode in ocelot["Routes"]!.AsArray())
 {
     var route = routeNode!.AsObject();
 
+    var serviceName = route["DownstreamService"]?.GetValue<string>();
+    route.Remove("DownstreamService");
+
+    var routeHost = downstreamHost;
+    var routePort = downstreamPort;
+    var routeScheme = downstreamScheme;
+
+    if (!string.IsNullOrWhiteSpace(serviceName))
+    {
+        (routeHost, routePort, routeScheme) =
+            ResolveServiceDownstream(serviceName, runningInDocker, builder.Configuration);
+    }
+
     route["DownstreamHostAndPorts"] = new JsonArray
     {
         new JsonObject
         {
-            ["Host"] = downstreamHost,
-            ["Port"] = downstreamPort
+            ["Host"] = routeHost,
+            ["Port"] = routePort
         }
     };
 
-    route["DownstreamScheme"] = downstreamScheme;
+    route["DownstreamScheme"] = routeScheme;
 
-    if (trustDevCertificate)
+    var routeTrustsDevCertificate = routeScheme.Equals("https", StringComparison.OrdinalIgnoreCase)
+        && routeHost.Equals("localhost", StringComparison.OrdinalIgnoreCase);
+
+    if (routeTrustsDevCertificate)
     {
         route["DangerousAcceptAnyServerCertificateValidator"] = true;
     }
@@ -118,3 +130,49 @@ app.UseCors();
 
 await app.UseOcelot();
 app.Run();
+
+// Routes tagged with "DownstreamService" in ocelot.json target another microservice.
+// Env vars (e.g. AUDIT_DOWNSTREAM_HOST) and appsettings Downstream:<Service>:* win over defaults.
+static (string Host, int Port, string Scheme) ResolveServiceDownstream(
+    string serviceName,
+    bool runningInDocker,
+    IConfiguration configuration)
+{
+    var envPrefix = serviceName.ToUpperInvariant();
+    var envHost = Environment.GetEnvironmentVariable($"{envPrefix}_DOWNSTREAM_HOST");
+    var envPort = Environment.GetEnvironmentVariable($"{envPrefix}_DOWNSTREAM_PORT");
+    var envScheme = Environment.GetEnvironmentVariable($"{envPrefix}_DOWNSTREAM_SCHEME");
+
+    string host;
+    int port;
+    string scheme;
+
+    if (runningInDocker)
+    {
+        host = $"{serviceName}Microservice.api";
+        port = 8080;
+        scheme = "http";
+    }
+    else
+    {
+        host = "localhost";
+        port = serviceName switch
+        {
+            "Audit" => 7114,
+            "Notification" => 7054,
+            _ => 8080
+        };
+        scheme = "https";
+    }
+
+    host = envHost ?? configuration[$"Downstream:{serviceName}:Host"] ?? host;
+    scheme = envScheme ?? configuration[$"Downstream:{serviceName}:Scheme"] ?? scheme;
+
+    var portText = envPort ?? configuration[$"Downstream:{serviceName}:Port"];
+    if (!string.IsNullOrWhiteSpace(portText) && int.TryParse(portText, out var parsedPort))
+    {
+        port = parsedPort;
+    }
+
+    return (host, port, scheme);
+}

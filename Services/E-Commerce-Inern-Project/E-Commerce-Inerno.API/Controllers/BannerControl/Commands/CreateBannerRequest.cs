@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
@@ -18,6 +17,8 @@ namespace E_Commerce_Inerno.API.Controllers.BannerControl.Commands
         public string? AccentColorHex { get; set; }
 
         public string Label { get; set; }
+        [SwaggerSchema(Nullable = true)]
+        public string? BannerLink { get; set; }
         public IFormFile BannerImage { get; set; }
     }
 }

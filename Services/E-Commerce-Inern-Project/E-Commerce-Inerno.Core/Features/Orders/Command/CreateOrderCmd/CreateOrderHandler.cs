@@ -103,7 +103,7 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Command.CreateOrderCmd
                 });
 
                 await transection.CommitAsync();
-                return Result<OrderResponse>.Success(_mapper.Map<OrderResponse>(order));
+                return Result<OrderResponse>.Success(_mapper.Map<OrderResponse>(orderList));
             }
             catch (Exception ex)
             {

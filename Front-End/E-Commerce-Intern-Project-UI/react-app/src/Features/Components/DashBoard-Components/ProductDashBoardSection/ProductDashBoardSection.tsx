@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-// import "./ProductDashBoardSection.css";
 import { DeleteModel } from "../Shared/Model/DeleteModel";
 import {
   InternoMicroserviceClient,
@@ -14,6 +13,9 @@ import ProductModel from "./Model/ProductModel";
 import ActionBusyOverlay from "../Shared/ActionBusyOverlay";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
 
+const PAGE_SIZE = 10;
+const PAGE_WINDOW = 5;
+
 export default function ProductDashBoardSection() {
   const [UpdateProduct, SetUpdateProduct] = useState<string | null>(null);
   const [isAddingProduct, SetIsAddingProduct] = useState<boolean>(false);
@@ -22,14 +24,21 @@ export default function ProductDashBoardSection() {
   const [CurrentProductToDelete, SetCurrentProductToDelete] =
     useState<string>("");
   const [isBusy, setIsBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState("Loading products…");
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
   const [Products, SetProducts] = useState<ProductDetails_vw[]>([]);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
+  const [hasPreviousPage, setHasPreviousPage] = useState(false);
 
-  const loadProducts = async () => {
+  const loadProducts = async (page = pageNumber) => {
+    setBusyLabel("Loading products…");
+    setIsBusy(true);
     try {
       const response = await Client.filterProducts(
-        1,
-        10,
+        page,
+        PAGE_SIZE,
         undefined,
         undefined,
         undefined,
@@ -37,25 +46,50 @@ export default function ProductDashBoardSection() {
         0,
         undefined,
       );
-      if (response.isSuccess) {
-        SetProducts(response.data?.products ?? []);
+      if (response.isSuccess && response.data) {
+        const data = response.data;
+        SetProducts(data.products ?? []);
+        setTotalPages(data.totalPages || 1);
+        setHasNextPage(!!data.hasNextPage);
+        setHasPreviousPage(!!data.hasPreviousPage);
+        setPageNumber(data.currentPage || page);
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsBusy(false);
     }
   };
+
   useEffect(() => {
-    loadProducts();
+    loadProducts(1);
   }, []);
+
+  const windowStart =
+    Math.floor((pageNumber - 1) / PAGE_WINDOW) * PAGE_WINDOW + 1;
+  const windowEnd = Math.min(windowStart + PAGE_WINDOW - 1, totalPages);
+  const visiblePages = Array.from(
+    { length: Math.max(0, windowEnd - windowStart + 1) },
+    (_, i) => windowStart + i,
+  );
+  const hasPrevWindow = windowStart > 1;
+  const hasNextWindow = windowEnd < totalPages;
+
+  function goToPage(page: number) {
+    const next = Math.min(totalPages, Math.max(1, page));
+    setPageNumber(next);
+    loadProducts(next);
+  }
 
   function deleteProduct(ProductID: string) {
     const deleteProduct_Req = async () => {
+      setBusyLabel("Deleting product…");
       setIsBusy(true);
       try {
         const response = await Client.productDELETE(ProductID);
         console.log(response);
         if (response.isSuccess) {
-          loadProducts();
+          await loadProducts(pageNumber);
         }
       } finally {
         setIsBusy(false);
@@ -70,10 +104,11 @@ export default function ProductDashBoardSection() {
       deleteProduct(CurrentProductToDelete);
     }
   }
+
   return (
     <>
       <div className="dashboard-busy-host">
-        <ActionBusyOverlay show={isBusy} label="Deleting product…" />
+        <ActionBusyOverlay show={isBusy} label={busyLabel} />
         <div className="section-header">
           <h3>Manage Products</h3>
           <button
@@ -97,7 +132,6 @@ export default function ProductDashBoardSection() {
                 <th>Stock</th>
                 <th>Size</th>
                 <th>Color</th>
-                <th>Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -135,11 +169,6 @@ export default function ProductDashBoardSection() {
                   <td>{product.sizeName}</td>
                   <td>{product.colorName}</td>
                   <td>
-                    <span className={"product-status " + "inactive"}>
-                      {/* {product.active ? "Active" : "Inactive"} */}
-                    </span>
-                  </td>
-                  <td>
                     <div className="table-actions">
                       <button
                         className="action-btn edit"
@@ -169,13 +198,67 @@ export default function ProductDashBoardSection() {
           </table>
         </div>
 
+        {totalPages > 1 && (
+          <div className="pagination">
+            <button
+              type="button"
+              className="page-btn"
+              disabled={!hasPreviousPage || pageNumber <= 1 || isBusy}
+              onClick={() => goToPage(pageNumber - 1)}
+            >
+              Previous
+            </button>
+            <div className="page-numbers">
+              {hasPrevWindow && (
+                <button
+                  type="button"
+                  className="page-dots"
+                  onClick={() => goToPage(windowStart - 1)}
+                  disabled={isBusy}
+                >
+                  ...
+                </button>
+              )}
+              {visiblePages.map((page) => (
+                <button
+                  type="button"
+                  key={page}
+                  className={`page-num ${page === pageNumber ? "active" : ""}`}
+                  onClick={() => goToPage(page)}
+                  disabled={isBusy}
+                >
+                  {page}
+                </button>
+              ))}
+              {hasNextWindow && (
+                <button
+                  type="button"
+                  className="page-dots"
+                  onClick={() => goToPage(windowEnd + 1)}
+                  disabled={isBusy}
+                >
+                  ...
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className="page-btn"
+              disabled={!hasNextPage || pageNumber >= totalPages || isBusy}
+              onClick={() => goToPage(pageNumber + 1)}
+            >
+              Next
+            </button>
+          </div>
+        )}
+
         {isAddingProduct && (
           <ProductModel
             onClose={() => {
               SetUpdateProduct(null);
               SetIsAddingProduct(false);
             }}
-            onAddUpdateProduct={loadProducts}
+            onAddUpdateProduct={() => loadProducts(pageNumber)}
             ProductProps={UpdateProduct}
           />
         )}

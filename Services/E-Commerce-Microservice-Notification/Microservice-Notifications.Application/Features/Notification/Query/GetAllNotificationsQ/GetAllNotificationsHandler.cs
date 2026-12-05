@@ -21,7 +21,7 @@ namespace Microservice_Notifications.Application.Features.Notification.Query.Get
             var NotifesResult = await _notificationsRepo.GetNotifications();
             if (!NotifesResult.Any())
             {
-                return Result<IEnumerable<NotificationResponse>>.InternalError("No Notifications Was Found");
+                return Result<IEnumerable<NotificationResponse>>.NotFound("No Notifications Was Found");
             }
       
 

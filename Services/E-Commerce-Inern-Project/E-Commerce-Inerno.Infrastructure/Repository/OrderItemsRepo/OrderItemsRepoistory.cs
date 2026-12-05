@@ -81,7 +81,6 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderItemsRepo
                 .Select(i => new OrderItemDetails
                 {
                     OrderItemID = i.OrderItemID,
-                    OrderID = i.OrderID,
                     AddedDate = i.AddedDate,
                     Quantity = i.Quantity,
                     IsDeleted = i.IsDeleted,

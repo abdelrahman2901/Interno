@@ -1,11 +1,18 @@
 import React, { useEffect, useState } from "react";
 import "../../Shared/css/Model.css";
-import { CategoryResponse, FileParameter, InternoMicroserviceClient, SubCategoryResponse } from "../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
+import {
+  CategoryResponse,
+  FileParameter,
+  InternoMicroserviceClient,
+  SubCategoryResponse,
+} from "../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../../Core/Shared/API-URL";
 import {
   getApiErrorMessage,
   showApiErrorAlert,
 } from "../../../../../Core/Shared/getApiErrorMessage";
+import ActionBusyOverlay from "../../Shared/ActionBusyOverlay";
+
 type props = {
   onClose: () => void;
   categoires: SubCategoryResponse[];
@@ -23,9 +30,11 @@ export default function AddCategoryModel({
   const [category, setCategory] = useState<CategoryResponse | undefined>(
     undefined,
   );
+  const [isLoading, setIsLoading] = useState(!!categoryProps);
   const [isSaving, setIsSaving] = useState(false);
 
   const loadCategory = async () => {
+    setIsLoading(true);
     try {
       const response = await Client.categoryDetails(categoryProps!);
       if (response.isSuccess) {
@@ -33,8 +42,11 @@ export default function AddCategoryModel({
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsLoading(false);
     }
   };
+
   useEffect(() => {
     if (categoryProps) {
       loadCategory();
@@ -47,22 +59,26 @@ export default function AddCategoryModel({
           parentCategoryID: "",
         }),
       );
+      setIsLoading(false);
     }
   }, [categoryProps]);
 
   function SetParentCat(e: React.ChangeEvent<HTMLSelectElement>) {
     const value = e.currentTarget.value;
 
-    setCategory((prev) =>
-      new CategoryResponse({
-        ...prev,
-        parentCategoryID: value,
-      }),
+    setCategory(
+      (prev) =>
+        new CategoryResponse({
+          ...prev,
+          parentCategoryID: value,
+        }),
     );
   }
 
   function OnSubmitCat(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isLoading || isSaving) return;
+
     const form = new FormData(e.currentTarget);
 
     const imageFile = form.get("categoryImage") as File;
@@ -105,8 +121,12 @@ export default function AddCategoryModel({
     <>
       <div className="Custom-modal">
         <div className="Custom-modal-content">
+          <ActionBusyOverlay
+            show={isLoading || isSaving}
+            label={isSaving ? "Saving category…" : "Loading category…"}
+          />
           <div className="Custom-modal-header">
-            <h3>Add Category</h3>
+            <h3>{categoryProps ? "Edit Category" : "Add Category"}</h3>
             <button className="close-btn" onClick={onClose}>
               &times;
             </button>
@@ -115,11 +135,13 @@ export default function AddCategoryModel({
             <div className="Custom-form-group">
               <label>Category Name *</label>
               <input
+                key={category?.categoryID ?? "new"}
                 defaultValue={category?.categoryName ?? ""}
                 type="text"
                 name="categoryName"
                 required
                 placeholder="e.g., Women, Men, Kids"
+                disabled={isLoading || isSaving}
               />
             </div>
             <div className="Custom-form-group">
@@ -128,6 +150,7 @@ export default function AddCategoryModel({
                 name="ParentID"
                 onChange={SetParentCat}
                 value={category?.parentCategoryID ?? ""}
+                disabled={isLoading || isSaving}
               >
                 <option value="">None (Main Category)</option>
                 {categoires.map((cat) => (
@@ -143,12 +166,7 @@ export default function AddCategoryModel({
                 type="file"
                 name="categoryImage"
                 placeholder="e.g., Women, Men, Kids"
-                // value={
-                //   category
-                //     ? new File([], "http://localhost:5000/CategoryImages/" +
-                //       category?.categoryImageUrl)
-                //     : new File([],'')
-                // }
+                disabled={isLoading || isSaving}
               />
             </div>
             <div className="Custom-form-actions">
@@ -160,7 +178,11 @@ export default function AddCategoryModel({
               >
                 Cancel
               </button>
-              <button type="submit" className="btn-primary" disabled={isSaving}>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={isLoading || isSaving}
+              >
                 {isSaving ? "Saving…" : "Save Category"}
               </button>
             </div>

@@ -17,7 +17,7 @@ namespace Microservice_Notifications.Application.Features.Notification.Command.M
             var MarkNotfie = await _notificationsRepo.GetNotification(request.NotificationID);
             if (MarkNotfie == null)
             {
-                return Result<bool>.InternalError("Notification Wasnt Found");
+                return Result<bool>.NotFound("Notification Wasnt Found");
             }
             
             MarkNotfie.IsRead = true;

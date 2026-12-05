@@ -37,7 +37,7 @@ namespace Microservice_Audit.Application.Services.AuditServices
             var NotifesResult = await _AuditsRepo.GetAudits();
             if (!NotifesResult.Any())
             {
-                return Result<IEnumerable<AuditResponse>>.InternalError("No Audits Was Found");
+                return Result<IEnumerable<AuditResponse>>.NotFound("No Audits Was Found");
             }
 
             return Result<IEnumerable<AuditResponse>>.Success(NotifesResult.Select(s => _Mapper.Map<AuditResponse>(s)));

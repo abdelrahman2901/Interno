@@ -18,7 +18,7 @@ namespace Microservice_Notifications.Application.Features.Notification.Command.M
             var MarkNotfie = (await _notificationsRepo.GetUserUnReadNotifications(request.UserID)).ToList();
             if (!MarkNotfie.Any())
             {
-                return Result<bool>.InternalError("Notifications Wasnt Found");
+                return Result<bool>.NotFound("Notifications Wasnt Found");
             }
             foreach (var notif in MarkNotfie)
             {

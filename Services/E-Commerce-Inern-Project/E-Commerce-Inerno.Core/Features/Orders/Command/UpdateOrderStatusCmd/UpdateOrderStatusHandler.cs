@@ -2,14 +2,10 @@ using E_Commerce_Inerno.Core.Communication;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.NotificationsDTO;
-using E_Commerce_Inerno.Core.Policies;
 using E_Commerce_Inerno.Core.RepositoryContracts.IOrdersRepo;
-using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.Entity;
 using MediatR;
-using Polly;
-using System.Text.Json;
 
 namespace E_Commerce_Inerno.Core.Features.Orders.Command.UpdateOrderStatusCmd
 {
@@ -17,8 +13,6 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Command.UpdateOrderStatusCmd
     {
         private readonly IOrdersRepository _ordersRepository;
         private readonly IInternoEventPublisher _Publisher;
-
-        private readonly string _NotificationRoutingKey = "Interno.Notification";
 
         public UpdateOrderStatusHandler(IOrdersRepository ordersRepository, IInternoEventPublisher Publisher)
         {

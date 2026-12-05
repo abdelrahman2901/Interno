@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
-import { InternoMicroserviceClient, OrderDetails, OrderStatus, UpdateOrderStatusRequest } from "../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
+import {
+  GetAllORdersList,
+  InternoMicroserviceClient,
+  OrderStatus,
+  UpdateOrderStatusRequest,
+} from "../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../Core/Shared/API-URL";
 import "./OrderSection.css";
 import OrderDetailsModal from "./Modals/OrderDetails";
 import { filterType } from "../../../../Core/Types/filterType";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
+import { formatCompactNumber } from "../../../../Core/Shared/formatCompactNumber";
 import ActionBusyOverlay from "../Shared/ActionBusyOverlay";
+
 const PAGE_SIZE = 10;
 const PAGE_WINDOW = 5;
 
 export default function OrderSection() {
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
-  const [_orders, setPrivOrders] = useState<OrderDetails[]>([]);
-  const [orders, setOrders] = useState<OrderDetails[]>([]);
+  const [_orders, setPrivOrders] = useState<GetAllORdersList[]>([]);
+  const [orders, setOrders] = useState<GetAllORdersList[]>([]);
   const [selectedOrderID, setSelectedOrderID] = useState<string | null>(null);
   const [currentFilter, setCurrentFilter] = useState<filterType>("All");
   const [isShowingDetails, setIsShowingDetails] = useState<boolean>(false);
@@ -20,6 +27,9 @@ export default function OrderSection() {
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [totalProcessing, setTotalProcessing] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
+  const [totalProfit, setTotalProfit] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [hasPreviousPage, setHasPreviousPage] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
@@ -31,19 +41,25 @@ export default function OrderSection() {
     try {
       const response = await Client.getAllOrders(page, PAGE_SIZE);
       if (response.isSuccess && response.data) {
-        const paged = response.data;
-        const items = paged.items ?? [];
+        const data = response.data;
+        const items = data.orders ?? [];
+        const total = data.totalOrders ?? items.length;
+        const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
         setPrivOrders(items);
         setOrders(
           currentFilter === "All"
             ? items
             : items.filter((r) => r.orderStatus === currentFilter),
         );
-        setTotalCount(paged.totalCount ?? items.length);
-        setTotalPages(paged.totalPages || 1);
-        setHasNextPage(!!paged.hasNextPage);
-        setHasPreviousPage(!!paged.hasPreviousPage);
-        setPageNumber(paged.currentPage || page);
+        setTotalCount(total);
+        setTotalProcessing(data.totalProcessingOrders ?? 0);
+        setTotalRevenue(data.totalRevenue ?? 0);
+        setTotalProfit(data.totalProfit ?? 0);
+        setTotalPages(pages);
+        setHasNextPage(page < pages);
+        setHasPreviousPage(page > 1);
+        setPageNumber(page);
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
@@ -55,6 +71,7 @@ export default function OrderSection() {
   useEffect(() => {
     laodOrders(1);
   }, []);
+
   function extractDate(orderdate?: Date | string) {
     const date = new Date(orderdate ?? Date.now());
     return `${date.toLocaleString("Default", { month: "short" })}  ${date.getDate()},${date.getFullYear()}`;
@@ -126,7 +143,6 @@ export default function OrderSection() {
         <header className="top-header">
           <h2>Orders Management</h2>
           <div className="header-actions">
-            <button className="btn-secondary">📥 Export Orders</button>
             <button
               className="btn-primary"
               type="button"
@@ -143,10 +159,9 @@ export default function OrderSection() {
               <div className="stat-icon">📦</div>
               <div className="stat-info">
                 <h4>Total Orders</h4>
-                <p className="stat-value">{totalCount}</p>
-                <span className="stat-change positive">
-                  +N% from last month
-                </span>
+                <p className="stat-value">
+                  {formatCompactNumber(totalCount)}
+                </p>
               </div>
             </div>
             <div className="stat-card">
@@ -154,11 +169,7 @@ export default function OrderSection() {
               <div className="stat-info">
                 <h4>Proccessing Orders</h4>
                 <p className="stat-value">
-                  {
-                    _orders
-                      .slice()
-                      .filter((r) => r.orderStatus === "Processing").length
-                  }
+                  {formatCompactNumber(totalProcessing)}
                 </p>
                 <span className="stat-change">Needs attention</span>
               </div>
@@ -168,12 +179,8 @@ export default function OrderSection() {
               <div className="stat-info">
                 <h4>Total Revenue</h4>
                 <p className="stat-value">
-                  $
-                  {_orders
-                    .filter((r) => r.orderStatus !== "Cancelled")
-                    .reduce((total, order) => total + (order.totalAmount ?? 0), 0)}
+                  ${formatCompactNumber(totalRevenue)}
                 </p>
-                <span className="stat-change positive">+N from yesterday</span>
               </div>
             </div>
             <div className="stat-card">
@@ -181,13 +188,8 @@ export default function OrderSection() {
               <div className="stat-info">
                 <h4>Total Profit</h4>
                 <p className="stat-value">
-                  $
-                  {_orders
-                    .slice()
-                    .filter((r) => r.orderStatus === "Delivered")
-                    .reduce((total, order) => total + (order.totalAmount ?? 0), 0)}
+                  ${formatCompactNumber(totalProfit)}
                 </p>
-                <span className="stat-change positive">+N% from yesterday</span>
               </div>
             </div>
           </div>
@@ -205,12 +207,7 @@ export default function OrderSection() {
                 onClick={() => filter("Processing")}
                 className={`Order-filter-tab ${currentFilter === "Processing" ? "active" : ""}`}
               >
-                Processing (
-                {
-                  _orders.slice().filter((r) => r.orderStatus === "Processing")
-                    .length
-                }
-                )
+                Processing ({totalProcessing})
               </button>
               <button
                 onClick={() => filter("Shipped")}
@@ -258,20 +255,15 @@ export default function OrderSection() {
                       value={"All"}
                       name="All"
                       onClick={(e) => {
-                        console.log("fewe");
-
                         const checked = e.currentTarget.checked;
                         const IDs: string[] = [];
                         for (let order of orders) {
-                          console.log(order.orderID);
                           IDs.push(order.orderID!);
                         }
                         if (checked) {
                           setSelectedOrderIDs(IDs);
                         } else {
-                          setSelectedOrderIDs(
-                            selectedOrderIDs.filter((r) => r === ""),
-                          );
+                          setSelectedOrderIDs([]);
                         }
                       }}
                     />
@@ -331,7 +323,7 @@ export default function OrderSection() {
                     </td>
                     <td>
                       <span className="items-count">
-                        {order.orderItems?.length ?? 0} items
+                        {order.orderItemsCount ?? 0} items
                       </span>
                     </td>
                     <td>
@@ -340,10 +332,7 @@ export default function OrderSection() {
                       </strong>
                     </td>
                     <td>
-                      <span
-                        className={`payment-badge card`}
-                        // className={`payment-badge cash`}
-                      >
+                      <span className={`payment-badge card`}>
                         {order.paymentMethod}
                       </span>
                     </td>
@@ -365,12 +354,6 @@ export default function OrderSection() {
                         >
                           👁️
                         </button>
-                        <button
-                          className="btn-icon btn-print"
-                          title="Print Invoice"
-                        >
-                          🖨️
-                        </button>
                         <button className="btn-icon btn-delete" title="Delete">
                           🗑️
                         </button>
@@ -382,6 +365,37 @@ export default function OrderSection() {
             </table>
           </div>
 
+          <div className="bulk-actions">
+            <div className="bulk-info">
+              <span>{selectedOrderIDs.length}</span> orders selected
+            </div>
+            <div className="bulk-buttons">
+              <button
+                className="btn-bulk"
+                onClick={() => markAction("Processing")}
+              >
+                Mark as Processing
+              </button>
+              <button
+                className="btn-bulk"
+                onClick={() => markAction("Shipped")}
+              >
+                Mark as Shipped
+              </button>
+              <button
+                className="btn-bulk"
+                onClick={() => markAction("Delivered")}
+              >
+                Mark as Delivered
+              </button>
+              <button
+                className="btn-bulk btn-bulk-cancel"
+                onClick={() => markAction("Cancelled")}
+              >
+                Cancel Orders
+              </button>
+            </div>
+          </div>
           {totalPages > 1 && (
             <div className="pagination">
               <button
@@ -432,38 +446,6 @@ export default function OrderSection() {
               </button>
             </div>
           )}
-
-          <div className="bulk-actions">
-            <div className="bulk-info">
-              <span>{selectedOrderIDs.length}</span> orders selected
-            </div>
-            <div className="bulk-buttons">
-              <button
-                className="btn-bulk"
-                onClick={() => markAction("Processing")}
-              >
-                Mark as Processing
-              </button>
-              <button
-                className="btn-bulk"
-                onClick={() => markAction("Shipped")}
-              >
-                Mark as Shipped
-              </button>
-              <button
-                className="btn-bulk"
-                onClick={() => markAction("Delivered")}
-              >
-                Mark as Delivered
-              </button>
-              <button
-                className="btn-bulk btn-bulk-cancel"
-                onClick={() => markAction("Cancelled")}
-              >
-                Cancel Orders
-              </button>
-            </div>
-          </div>
         </div>
       </main>
 

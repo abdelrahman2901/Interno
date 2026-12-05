@@ -157,7 +157,8 @@ namespace E_Commerce_Inerno.Infrastructure.ApplicationDbContext
             builder.Entity<Order>().HasOne(c => c.User).WithMany(r => r.Orders).HasForeignKey(o => o.UserID).OnDelete(DeleteBehavior.NoAction);
             builder.Entity<Order>().HasOne(c => c.ShippingCosts).WithMany(r => r.orders).HasForeignKey(o => o.ShippingCostID).OnDelete(DeleteBehavior.NoAction);
             builder.Entity<Order>().HasOne(c => c.OrderCoupon).WithMany(r => r.orders).HasForeignKey(o => o.OrderCouponID).OnDelete(DeleteBehavior.NoAction);
-            builder.Entity<Order>().HasOne(o => o.Address).WithMany(a => a.orders).HasForeignKey(o => o.AddressID).OnDelete(DeleteBehavior.NoAction);
+            // Orders no longer reference an Address; the customer address comes from Order.User.Addresses.
+            builder.Entity<Address>().Ignore(a => a.orders);
 
             builder.Entity<ShippingCosts>().HasOne(r => r.Area).WithOne(r => r.ShippingCosts).HasForeignKey<ShippingCosts>(o => o.AraeID);
 

@@ -1,0 +1,247 @@
+.order-details-modal {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0;
+  animation: order-details-fade-in 0.2s ease;
+}
+
+.order-details-modal-panel {
+  position: relative;
+  background: #fff;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  animation: order-details-slide-up 0.3s ease;
+}
+
+.order-details-modal-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.order-details-modal-header h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #2c2c2c;
+  margin: 0;
+}
+
+.order-details-modal-close {
+  background: none;
+  border: none;
+  font-size: 28px;
+  color: #999;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.order-details-modal-close:hover {
+  background: #f0f0f0;
+  color: #2c2c2c;
+}
+
+.order-details-modal-body {
+  flex: 1;
+  padding: 28px;
+  overflow: visible;
+}
+
+.order-details-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.order-details-info-card {
+  padding: 20px;
+  background: #fafafa;
+  border-radius: 8px;
+}
+
+.order-details-info-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c2c2c;
+  margin: 0 0 16px;
+}
+
+.order-details-info-card p {
+  font-size: 13px;
+  color: #666;
+  margin: 0 0 8px;
+  line-height: 1.6;
+}
+
+.order-details-info-card strong {
+  color: #2c2c2c;
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.order-details-items-section {
+  margin-bottom: 32px;
+}
+
+.order-details-items-section h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2c2c2c;
+  margin: 0 0 16px;
+}
+
+.order-details-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.order-details-items-table thead {
+  background: #fafafa;
+}
+
+.order-details-items-table th {
+  padding: 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+}
+
+.order-details-items-table td {
+  padding: 12px;
+  border-top: 1px solid #f0f0f0;
+  font-size: 14px;
+}
+
+.order-details-item-info {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.order-details-item-info img {
+  width: 60px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.order-details-item-info strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.order-details-item-info small {
+  font-size: 12px;
+  color: #666;
+}
+
+.order-details-summary {
+  max-width: 400px;
+  margin-left: auto;
+  padding: 20px;
+  background: #fafafa;
+  border-radius: 8px;
+}
+
+.order-details-summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 14px;
+  color: #666;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.order-details-summary-row:last-child {
+  border-bottom: none;
+}
+
+.order-details-summary-row strong {
+  color: #2c2c2c;
+}
+
+.order-details-summary-row--total {
+  padding-top: 16px;
+  margin-top: 8px;
+  border-top: 2px solid #e0e0e0;
+  border-bottom: none;
+  font-size: 18px;
+}
+
+.order-details-summary-row--total strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2c7a4b;
+}
+
+.order-details-status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.order-details-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 28px;
+  border-top: 1px solid #e0e0e0;
+  flex-shrink: 0;
+}
+
+@keyframes order-details-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes order-details-slide-up {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1200px) {
+  .order-details-info-grid {
+    grid-template-columns: 1fr;
+  }
+}

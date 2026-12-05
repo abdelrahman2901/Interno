@@ -30,6 +30,8 @@ namespace E_Commerce_Interno.Domain.Entity
 
         public string ImageUrl { get; set; }
         public string ImageHash { get; set; }
+        [MaxLength(200)]
+        public string? BannerLink { get; set; }
         public bool IsDeleted { get; set; }=false;
         public bool IsActive { get; set; } = false;
     }
