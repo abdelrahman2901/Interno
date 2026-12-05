@@ -50,6 +50,7 @@ export default function LoginPage() {
       if (response.isSuccess) {
         localStorage.setItem("Token", response.data?.token!);
         localStorage.setItem("RefreshToken", response.data?.refreshToken!);
+        localStorage.removeItem("isRedirected");
         refreshUser();
         navigator("/Home");
         return;

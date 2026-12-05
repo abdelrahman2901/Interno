@@ -27,13 +27,20 @@ export default function OrderSection() {
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
-  const [totalProcessing, setTotalProcessing] = useState(0);
+  const [totalDelivered, setTotalDelivered] = useState(0);
+  const [totalShipped, setTotalShipped] = useState(0);
+  const [totalCancelled, setTotalCancelled] = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [totalProfit, setTotalProfit] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [hasPreviousPage, setHasPreviousPage] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [busyLabel, setBusyLabel] = useState("Processing…");
+
+  const totalProcessing = Math.max(
+    0,
+    totalCount - totalDelivered - totalShipped - totalCancelled,
+  );
 
   const laodOrders = async (page = pageNumber) => {
     setBusyLabel("Loading orders…");
@@ -53,7 +60,9 @@ export default function OrderSection() {
             : items.filter((r) => r.orderStatus === currentFilter),
         );
         setTotalCount(total);
-        setTotalProcessing(data.totalProcessingOrders ?? 0);
+        setTotalDelivered(data.totalDeliveredOrders ?? 0);
+        setTotalShipped(data.totalShippedOrders ?? 0);
+        setTotalCancelled(data.totalCancelledOrders ?? 0);
         setTotalRevenue(data.totalRevenue ?? 0);
         setTotalProfit(data.totalProfit ?? 0);
         setTotalPages(pages);
@@ -213,34 +222,19 @@ export default function OrderSection() {
                 onClick={() => filter("Shipped")}
                 className={`Order-filter-tab ${currentFilter === "Shipped" ? "active" : ""}`}
               >
-                Shipped (
-                {
-                  _orders.slice().filter((r) => r.orderStatus === "Shipped")
-                    .length
-                }
-                )
+                Shipped ({totalShipped})
               </button>
               <button
                 onClick={() => filter("Delivered")}
                 className={`Order-filter-tab ${currentFilter === "Delivered" ? "active" : ""}`}
               >
-                Delivered (
-                {
-                  _orders.slice().filter((r) => r.orderStatus === "Delivered")
-                    .length
-                }
-                )
+                Delivered ({totalDelivered})
               </button>
               <button
                 onClick={() => filter("Cancelled")}
                 className={`Order-filter-tab ${currentFilter === "Cancelled" ? "active" : ""}`}
               >
-                Cancelled (
-                {
-                  _orders.slice().filter((r) => r.orderStatus === "Cancelled")
-                    .length
-                }
-                )
+                Cancelled ({totalCancelled})
               </button>
             </div>
           </div>
