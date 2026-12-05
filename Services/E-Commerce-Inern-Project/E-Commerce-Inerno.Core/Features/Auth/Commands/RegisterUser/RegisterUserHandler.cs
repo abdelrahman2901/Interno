@@ -16,6 +16,7 @@ using Polly;
 using System.Text.Json;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Security;
 
 namespace E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser
 {
@@ -59,6 +60,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser
                 }
 
                 ApplicationUser user = _Mapper.Map<ApplicationUser>(request);
+                user.Password = PasswordHasher.Hash(request.Password!);
                 var Registerresult = await _AuthRepo.RegisterUser(user);
                 if (!Registerresult)
                 {

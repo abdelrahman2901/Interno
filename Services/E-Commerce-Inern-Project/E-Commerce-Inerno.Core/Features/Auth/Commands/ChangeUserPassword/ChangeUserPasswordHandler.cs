@@ -11,6 +11,7 @@ using System.Text.Json;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 using E_Commerce_Inerno.Core.Features.Auth.Commands.ChangeUserPassword;
+using E_Commerce_Inerno.Core.Security;
 
 namespace E_Commerce_Inerno.Core.Features.Auth.Commands.ChangeUserPassword
 {
@@ -44,7 +45,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.ChangeUserPassword
 
             var auditSnapshot = AuditMetadataBuilder.Capture(user);
 
-            user.Password = request.NewPassword;
+            user.Password = PasswordHasher.Hash(request.NewPassword);
 
             if (!await _AuthRepo.SaveChanges())
             {

@@ -11,6 +11,7 @@ using MediatR;
 using Polly;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Security;
 
 namespace E_Commerce_Inerno.Core.Features.Auth.Commands.LoginUser
 {
@@ -43,6 +44,12 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.LoginUser
             if (!AccountValidation)
             {
                 return Result<AuthTokenResponse>.BadRequest("Incorrect password Or Email");
+            }
+
+            if (!PasswordHasher.IsHashed(user.Password))
+            {
+                // Upgrade rows saved before hashing was introduced.
+                user.Password = PasswordHasher.Hash(request.Password);
             }
 
             AuthTokenResponse TokenDetails = await _JwtService.CreateJwtToken(user);
