@@ -26,6 +26,13 @@ namespace E_Commerce_Inerno.API.Controllers.BannerControl.Queries
             return await _MediatR.Send(new GetAllBannersQuery());
         }
 
+        [HttpGet("[action]")]
+        [Authorize(Roles = "Admin")]
+        public async Task<Result<IEnumerable<BannerSlideResponse>>> GetAllBannersAdmin()
+        {
+            return await _MediatR.Send(new GetAllAdminBannersQuery());
+        }
+
         [HttpGet("[action]/{BannerID}")]
         [Authorize(Roles = "Admin")]
         public async Task<Result<BannerSlideResponse>> GetBannnerByID(Guid BannerID)

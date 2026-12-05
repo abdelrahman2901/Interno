@@ -1,4 +1,5 @@
 using E_Commerce_Inerno.Core.RepositoryContracts.IAuthRepo;
+using E_Commerce_Inerno.Core.Security;
 using E_Commerce_Inerno.Infrastructure.ApplicationDbContext;
 using E_Commerce_Interno.Domain.Entity;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,13 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.AuthRepo
         {
             try
             {
-                return await _Context.ApplicationUser.AnyAsync(r => r.UserID == UserID && r.Password == Password && !r.IsDeleted && !r.IsBlocked);
+                string? storedPassword = await _Context.ApplicationUser
+                    .AsNoTracking()
+                    .Where(r => r.UserID == UserID && !r.IsDeleted && !r.IsBlocked)
+                    .Select(r => r.Password)
+                    .FirstOrDefaultAsync();
+
+                return PasswordHasher.Verify(Password, storedPassword);
             }
             catch (Exception ex)
             {

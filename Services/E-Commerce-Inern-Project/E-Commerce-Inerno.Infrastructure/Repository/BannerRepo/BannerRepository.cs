@@ -42,7 +42,7 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.BannerRepo
         {
             try
             {
-                return await _context.BannerSlides.AsNoTracking().Include(r => r.BackgroundColor).Include(c => c.AccentColor).Where(x => !x.IsDeleted)
+                return await _context.BannerSlides.AsNoTracking().Include(r => r.BackgroundColor).Include(c => c.AccentColor).Where(x => !x.IsDeleted && x.IsActive)
                     .ToListAsync();
             }
             catch (Exception ex)
@@ -51,6 +51,24 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.BannerRepo
                 if (ex.InnerException != null)
                 {
                     _logger.LogError("Error while adding BannerSlide InnerException: {message}", ex.InnerException.Message);
+                }
+                return [];
+            }
+        }
+
+        public async Task<IEnumerable<BannerSlide>> GetAllBannersForAdmin()
+        {
+            try
+            {
+                return await _context.BannerSlides.AsNoTracking().Include(r => r.BackgroundColor).Include(c => c.AccentColor).Where(x => !x.IsDeleted)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error while getting BannerSlides for admin Exception :{message}", ex.Message);
+                if (ex.InnerException != null)
+                {
+                    _logger.LogError("Error while getting BannerSlides for admin InnerException: {message}", ex.InnerException.Message);
                 }
                 return [];
             }

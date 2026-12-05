@@ -10,6 +10,7 @@ using Polly;
 using System.Text.Json;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Security;
 
 namespace E_Commerce_Inerno.Core.Features.Auth.Commands.UserResetPassword
 {
@@ -37,7 +38,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.UserResetPassword
                 return Result<bool>.NotFound("User not found");
             }
             var auditSnapshot = AuditMetadataBuilder.Capture(User);
-            User.Password = request.NewPassword;
+            User.Password = PasswordHasher.Hash(request.NewPassword);
 
             if (!await _AuthRepo.SaveChanges())
             {

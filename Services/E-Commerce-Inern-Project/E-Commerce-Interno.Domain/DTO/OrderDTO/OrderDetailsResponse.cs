@@ -8,6 +8,7 @@ namespace E_Commerce_Interno.Domain.DTO.OrderDTO
     public class OrderDetailsResponse
     {
         public Guid OrderID { get; set; }
+        public Guid UserID { get; set; }
         public string OrderNumber { get; set; }
         public DateTime OrderDate { get; set; }
         public OrderStatus OrderStatus { get; set; }

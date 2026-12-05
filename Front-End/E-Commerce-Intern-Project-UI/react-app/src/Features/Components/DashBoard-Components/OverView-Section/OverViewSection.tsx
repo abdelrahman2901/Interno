@@ -4,11 +4,16 @@ import { InternoMicroserviceClient } from "../../../../Core/API/Interno-Microser
 import { API, config } from "../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
 import { formatCompactNumber } from "../../../../Core/Shared/formatCompactNumber";
+import ActionBusyOverlay from "../Shared/ActionBusyOverlay";
 import "./OverViewCharts.css";
 
-function useCountUp(value: number) {
+function useCountUp(value: number, enabled: boolean) {
   const [display, setDisplay] = useState(0);
   useEffect(() => {
+    if (!enabled) {
+      setDisplay(0);
+      return;
+    }
     const counter = { n: 0 };
     const tween = gsap.to(counter, {
       n: value,
@@ -19,7 +24,7 @@ function useCountUp(value: number) {
     return () => {
       tween.kill();
     };
-  }, [value]);
+  }, [value, enabled]);
   return display;
 }
 
@@ -35,14 +40,16 @@ export default function OverViewSection() {
   const [totalOrders, setTotalOrders] = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [totalUsers, setTotalUsers] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
   const statsRef = useRef<HTMLDivElement | null>(null);
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
-  const shownRevenue = useCountUp(totalRevenue);
-  const shownOrders = useCountUp(totalOrders);
-  const shownProducts = useCountUp(totalProducts);
-  const shownUsers = useCountUp(totalUsers);
+  const shownRevenue = useCountUp(totalRevenue, !isLoading);
+  const shownOrders = useCountUp(totalOrders, !isLoading);
+  const shownProducts = useCountUp(totalProducts, !isLoading);
+  const shownUsers = useCountUp(totalUsers, !isLoading);
 
   const loadOverView = async () => {
+    setIsLoading(true);
     try {
       const response = await Client.getOverView();
       if (response.data && response.isSuccess) {
@@ -53,6 +60,8 @@ export default function OverViewSection() {
       }
     } catch (err) {
       console.error(getApiErrorMessage(err));
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -61,14 +70,14 @@ export default function OverViewSection() {
   }, []);
 
   useEffect(() => {
-    if (!statsRef.current) return;
+    if (isLoading || !statsRef.current) return;
     const cards = statsRef.current.querySelectorAll(".stat-card");
     gsap.fromTo(
       cards,
       { opacity: 0, y: 18 },
       { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power2.out" },
     );
-  }, []);
+  }, [isLoading]);
 
   const bars: ChartBar[] = useMemo(
     () => [
@@ -93,7 +102,8 @@ export default function OverViewSection() {
     totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
   return (
-    <>
+    <div className="dashboard-busy-host">
+      <ActionBusyOverlay show={isLoading} label="Loading overview…" />
       <div className="stats-grid" ref={statsRef}>
         <div className="stat-card">
           <div className="stat-icon">💰</div>
@@ -186,6 +196,6 @@ export default function OverViewSection() {
           </div>
         </section>
       </div>
-    </>
+    </div>
   );
 }

@@ -41,12 +41,16 @@ namespace E_Commerce_Inerno.Core.Features.BannerSlides
             }
         }
 
-        public async Task<string?> UpdateImage(IFormFile image, string oldImage)
+        public async Task<string?> UpdateImage(IFormFile image, string? oldImage)
         {
-            string ImageDir = Path.Combine(CurrentDir, oldImage);
-            if (!DeleteImage(ImageDir))
+            // Banners can be created without an image, so there may be nothing to delete.
+            if (!string.IsNullOrWhiteSpace(oldImage))
             {
-                return null;
+                string ImageDir = Path.Combine(CurrentDir, oldImage);
+                if (!DeleteImage(ImageDir))
+                {
+                    return null;
+                }
             }
             return await UploadImage(image);
         }

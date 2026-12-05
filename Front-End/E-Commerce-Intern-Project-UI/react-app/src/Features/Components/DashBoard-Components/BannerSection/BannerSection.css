@@ -372,7 +372,7 @@
 }
 
 .banner-preview-container .banner-cta {
-  background: #8b6f5e;
+  /* background comes from inline style (accent color) */
 }
 
 /* Modal Large */

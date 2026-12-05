@@ -182,6 +182,7 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.OrderRepo
                     select new OrderDetailsResponse
                     {
                         OrderID = o.OrderID,
+                        UserID = o.UserID,
                         OrderNumber = o.OrderNumber,
                         OrderDate = o.OrderDate,
                         OrderStatus = o.OrderStatus,
