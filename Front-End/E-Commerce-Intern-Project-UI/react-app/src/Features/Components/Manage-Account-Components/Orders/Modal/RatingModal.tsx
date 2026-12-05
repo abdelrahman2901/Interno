@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../../../../Core/Services/AuthServices/AuthProvider";
-import { InternoMicroserviceClient, OrderDetails, ProductRateRequest } from "../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
-import { API, config, getProductImageUrl } from "../../../../../Core/Shared/API-URL";
+import {
+  InternoMicroserviceClient,
+  OrderDetails,
+  ProductRateRequest,
+} from "../../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
+import {
+  API,
+  config,
+  getProductImageUrl,
+} from "../../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../../Core/Shared/getApiErrorMessage";
 type props = {
   orderIDProps: string | null;
@@ -99,7 +107,7 @@ export default function RatingModal({
           <div className="rating-modal-body">
             {order.orderItems?.map((orderItem) => (
               <>
-                <div className="rating-product-info" key={orderItem.orderID}>
+                <div className="rating-product-info">
                   <img
                     src={getProductImageUrl(
                       orderItem.product?.productID ??
