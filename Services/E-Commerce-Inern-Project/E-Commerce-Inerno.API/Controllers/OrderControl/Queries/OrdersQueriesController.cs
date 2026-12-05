@@ -29,7 +29,7 @@ namespace E_Commerce_Inerno.API.Controllers.OrderControl.Queries
         }
 
         [HttpGet("GetOrder/{OrderID}")]
-        public async Task<Result<OrderDetails>> GetOrderById(Guid OrderID)
+        public async Task<Result<OrderDetailsResponse>> GetOrderById(Guid OrderID)
         {
             return await _mediator.Send(new GetOrderByIDQuery(OrderID));
         }

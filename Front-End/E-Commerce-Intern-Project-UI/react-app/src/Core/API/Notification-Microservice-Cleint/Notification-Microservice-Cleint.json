@@ -1,9 +1,9 @@
 {
-    "runtime": "Net80",
-    "documentGenerator": {
-      "fromDocument": {
-       "url": "https://localhost:7054/swagger/v1/swagger.json",
-       "output": null
+  "runtime": "Net80",
+  "documentGenerator": {
+    "fromDocument": {
+      "url": "https://internonotificationapi.runasp.net/swagger/v1/swagger.json",
+      "output": null
     }
   },
   "codeGenerators": {
@@ -17,7 +17,7 @@
       "generateConstructorInterface": true,
       "markOptionalProperties": true,
       "typeScriptVersion": 4.9,
-      "serviceHost":"localhost:5003/gateway",
+      "serviceHost": "localhost:5003/gateway",
       "serviceSchemes": ["http"],
       "output": "Notifications-Microservice-Client.ts"
     }

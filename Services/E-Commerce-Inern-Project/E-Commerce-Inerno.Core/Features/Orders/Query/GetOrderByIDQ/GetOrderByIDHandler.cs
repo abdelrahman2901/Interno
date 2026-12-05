@@ -1,31 +1,27 @@
-using AutoMapper;
 using E_Commerce_Inerno.Core.RepositoryContracts.IOrdersRepo;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.DTO.OrderDTO;
-using E_Commerce_Interno.Domain.Entity;
 using MediatR;
 
 namespace E_Commerce_Inerno.Core.Features.Orders.Query.GetOrderByIDQ
 {
-    public class GetOrderByIDHandler : IRequestHandler<GetOrderByIDQuery, Result<OrderDetails>>
+    public class GetOrderByIDHandler : IRequestHandler<GetOrderByIDQuery, Result<OrderDetailsResponse>>
     {
         private readonly IOrdersRepository _ordersRepository;
-        private readonly IMapper _mapper;
 
-        public GetOrderByIDHandler(IOrdersRepository ordersRepository, IMapper mapper)
+        public GetOrderByIDHandler(IOrdersRepository ordersRepository)
         {
             _ordersRepository = ordersRepository;
-            _mapper = mapper;
         }
 
-        public async Task<Result<OrderDetails>> Handle(GetOrderByIDQuery request, CancellationToken cancellationToken)
+        public async Task<Result<OrderDetailsResponse>> Handle(GetOrderByIDQuery request, CancellationToken cancellationToken)
         {
-            Order? order = await _ordersRepository.GetOrderByID(request.OrderID, false);
+            OrderDetailsResponse? order = await _ordersRepository.GetOrderDetailsByID(request.OrderID, cancellationToken);
             if (order == null)
             {
-                return Result<OrderDetails>.NotFound("Order Wasnt Found.");
+                return Result<OrderDetailsResponse>.NotFound("Order Wasnt Found.");
             }
-            return Result<OrderDetails>.Success(_mapper.Map<OrderDetails>(order));
+            return Result<OrderDetailsResponse>.Success(order);
         }
     }
 }

@@ -27,24 +27,16 @@ namespace E_Commerce_Inerno.Core.Features.Admin.Query.GetOverview
             var ordersQuery = _ordersRepository.GetAllOrdersQuery();
             var productsQuery = _productsRepository.GetProductsQuery(cancellationToken);
 
-            var totalUsersTask = await userQuery.CountAsync(cancellationToken);
-            var totalOrdersTask = await ordersQuery.CountAsync(cancellationToken);
-            var totalRevenueTask = await ordersQuery.SumAsync(o => o.TotalAmount, cancellationToken);
-            var totalProductsTask = await productsQuery.CountAsync(cancellationToken);
-
-
-            var totalUsers = totalUsersTask;
-            var totalOrders = totalOrdersTask;
-            var totalRevenue = totalRevenueTask;
-            var totalProducts = totalProductsTask;
-            var totalProfit = totalRevenue - (totalProducts * 10); // Example profit calculation
+            var totalUsers = await userQuery.CountAsync(cancellationToken);
+            var totalProducts = await productsQuery.CountAsync(cancellationToken);
+            
+            var orderstats = await ordersQuery.GroupBy(_=>1).Select(r=>new {totalOrders = r.Count(), totalRevenue = r.Sum(o => o.TotalAmount)}).FirstOrDefaultAsync(cancellationToken);
 
             var response = new AdminOverviewResponse
             {
                 TotalUsers = totalUsers,
-                TotalOrders = totalOrders,
-                TotalRevenue = totalRevenue,
-                TotalProfit = totalProfit,
+                TotalOrders = orderstats.totalOrders,
+                TotalRevenue = orderstats.totalRevenue,
                 TotalProducts = totalProducts
             };
             return Result<AdminOverviewResponse>.Success(response);

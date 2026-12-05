@@ -29,6 +29,9 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Query.GetAllOrdersQ
                 {
                     TotalOrders = g.Count(),
                     TotalProcessingOrders = g.Count(o => o.OrderStatus == OrderStatus.Processing),
+                    TotalDeliveredOrders = g.Count(o => o.OrderStatus == OrderStatus.Delivered),
+                    TotalShippedOrders = g.Count(o => o.OrderStatus == OrderStatus.Shipped),
+                    TotalCancelledOrders = g.Count(o => o.OrderStatus == OrderStatus.Cancelled),
                     TotalRevenue = g.Sum(o => o.TotalAmount),
                     TotalDiscount = g.Sum(o => o.DiscountAmount)
                 })
@@ -61,7 +64,9 @@ namespace E_Commerce_Inerno.Core.Features.Orders.Query.GetAllOrdersQ
             return Result<GetAllOrderResponse>.Success(new GetAllOrderResponse
             {
                 TotalOrders = stats.TotalOrders,
-                TotalProcessingOrders = stats.TotalProcessingOrders,
+                TotalDeliveredOrders = stats.TotalDeliveredOrders,
+                TotalShippedOrders = stats.TotalShippedOrders,
+                TotalCancelledOrders = stats.TotalCancelledOrders,
                 TotalRevenue = stats.TotalRevenue,
                 TotalProfit = stats.TotalRevenue - stats.TotalDiscount,
                 Orders = orders
