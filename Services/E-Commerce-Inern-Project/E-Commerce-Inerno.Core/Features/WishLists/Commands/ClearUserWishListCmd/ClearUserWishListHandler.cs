@@ -16,12 +16,10 @@ namespace E_Commerce_Inerno.Core.Features.WishLists.Commands.ClearUserWishListCm
 
         public async Task<Result<bool>> Handle(ClearUserWIshListRequest request, CancellationToken cancellationToken)
         {
-            var WIshLists = await _WishListRepo.GetAllUserWishList(request.UserID);
+            var WIshLists = await _WishListRepo.GetAllUserWishList(request.UserID, true);
 
-            foreach (WishList item in WIshLists)
-            {
-                item.IsDeleted = true;
-            }
+            WIshLists.ToList().ForEach(item => item.IsDeleted = true);
+
             if (!await _WishListRepo.SaveChanges())
             {
                 return Result<bool>.InternalError("Failed To SaveChanges");

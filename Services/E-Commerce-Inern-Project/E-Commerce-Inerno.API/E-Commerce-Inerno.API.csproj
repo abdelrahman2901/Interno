@@ -13,9 +13,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Controllers\CartItemControl\Queries\**" />
     <Compile Remove="Controllers\UserControl\Commands\**" />
+    <Content Remove="Controllers\CartItemControl\Queries\**" />
     <Content Remove="Controllers\UserControl\Commands\**" />
+    <EmbeddedResource Remove="Controllers\CartItemControl\Queries\**" />
     <EmbeddedResource Remove="Controllers\UserControl\Commands\**" />
+    <None Remove="Controllers\CartItemControl\Queries\**" />
     <None Remove="Controllers\UserControl\Commands\**" />
   </ItemGroup>
 
@@ -57,7 +61,6 @@
     <Folder Include="Controllers\CartControl\Commands\" />
     <Folder Include="Controllers\CartControl\Queries\" />
     <Folder Include="Controllers\CartItemControl\Commands\" />
-    <Folder Include="Controllers\CartItemControl\Queries\" />
     <Folder Include="Controllers\CategoryControl\Commands\" />
     <Folder Include="Controllers\CategoryControl\Queries\" />
     <Folder Include="Controllers\CityControl\Commands\" />

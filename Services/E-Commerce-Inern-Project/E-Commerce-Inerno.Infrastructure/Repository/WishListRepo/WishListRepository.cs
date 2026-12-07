@@ -34,11 +34,16 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.WishListRepo
             }
         }
 
-        public async Task<IEnumerable<WishList>> GetAllUserWishList(Guid UserID)
+        public async Task<IEnumerable<WishList>> GetAllUserWishList(Guid UserID, bool isTracking)
         {
             try
             {
-                return await _context.WishList.AsNoTracking().Where(r => r.UserID == UserID && !r.IsDeleted).Include(p => p.Product).ThenInclude(c => c.Category).ThenInclude(pc => pc.ParentCategory).ToListAsync();
+                var query = _context.WishList;
+                if (isTracking)
+                {
+                    return await query.ToListAsync();
+                }
+                return await query.AsNoTracking().Where(r => r.UserID == UserID && !r.IsDeleted).Include(p => p.Product).ThenInclude(c => c.Category).ThenInclude(pc => pc.ParentCategory).ToListAsync();
             }
             catch (Exception ex)
             {
@@ -46,6 +51,23 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.WishListRepo
                 if (ex.InnerException != null)
                 {
                     _logger.LogError("Error Occured WHile GetAllUserWishList InnerException : {message}", ex.InnerException.Message);
+                }
+                return [];
+            }
+        }
+
+        public async Task<IEnumerable<Guid>> GetProductIDsFromWishList(Guid UserID)
+        {
+            try
+            {
+                return await _context.WishList.Where(r => r.UserID == UserID && !r.IsDeleted).Select(r => r.ProductID).ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error Occured WHile GetProductIDsFromWishList Exception : {message}", ex.Message);
+                if (ex.InnerException != null)
+                {
+                    _logger.LogError("Error Occured WHile GetProductIDsFromWishList InnerException : {message}", ex.InnerException.Message);
                 }
                 return [];
             }

@@ -4,6 +4,7 @@ using E_Commerce_Inerno.Core.Communication;
 using E_Commerce_Inerno.Core.RepositoryContracts.IAuthRepo;
 using E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo;
 using E_Commerce_Inerno.Core.ServicesContracts.IJWTServices;
+using E_Commerce_Inerno.Core.Validation;
 using E_Commerce_Interno.Domain.Common;
 using E_Commerce_Interno.Domain.DTO.AuthDTO;
 using E_Commerce_Interno.Domain.Entity;
@@ -35,7 +36,19 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.LoginUser
 
         public async Task<Result<AuthTokenResponse>> Handle(LoginUserCommand request, CancellationToken cancellationToken)
         {
-            ApplicationUser? user = await _UserRepo.GetApplicationUserByEmail(request.Email, true);
+            var identifier = (request.Email ?? string.Empty).Trim();
+            ApplicationUser? user;
+
+            if (identifier.Contains('@'))
+            {
+                user = await _UserRepo.GetApplicationUserByEmail(identifier, true);
+            }
+            else
+            {
+                var phone = EgyptianPhone.Normalize(identifier);
+                user = await _UserRepo.GetApplicationUserByPhoneNumber(phone, true);
+            }
+
             if (user == null)
             {
                 return Result<AuthTokenResponse>.NotFound("User not found");
@@ -43,7 +56,7 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.LoginUser
             bool AccountValidation = await _AuthRepo.IsPasswordCorrect(user.UserID, request.Password);
             if (!AccountValidation)
             {
-                return Result<AuthTokenResponse>.BadRequest("Incorrect password Or Email");
+                return Result<AuthTokenResponse>.BadRequest("Incorrect password or credentials");
             }
 
             if (!PasswordHasher.IsHashed(user.Password))

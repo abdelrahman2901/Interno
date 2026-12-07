@@ -3,13 +3,14 @@ using MediatR;
 using Swashbuckle.AspNetCore.Annotations;
 using System.Text.Json.Serialization;
 
-namespace E_Commerce_Inerno.Core.Features.CartItem.Commands.AddCartItemListCmd
+namespace E_Commerce_Inerno.Core.Features.CartItem.Commands.AddCartItemCmd
 {
-    public class AddCartItemListRequest : IRequest<Result<bool>>
+    public class AddCartItemRequest : IRequest<Result<bool>>
     {
         [JsonIgnore]
         [SwaggerSchema(Nullable = true)]
         public Guid UserID { get; set; }
-        public List<Guid> ProductIDs { get; }
+        [SwaggerSchema(Nullable = true)]
+        public Guid? ProductID { get; }
     }
 }

@@ -153,7 +153,8 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
 
                     b.Property<string>("RefreshToken")
                         .HasColumnType("nvarchar(max)");
@@ -172,6 +173,8 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                     b.ToTable("ApplicationUser", t =>
                         {
                             t.HasCheckConstraint("CK_ApplicationUser_Gender", "[Gender] IN ('Male', 'Female')");
+
+                            t.HasCheckConstraint("CK_ApplicationUser_PhoneNumber", "LEN([PhoneNumber]) = 13 AND LEFT([PhoneNumber], 3) = '+20' AND SUBSTRING([PhoneNumber], 4, 1) = '1' AND SUBSTRING([PhoneNumber], 5, 1) IN ('0', '1', '2', '5') AND [PhoneNumber] NOT LIKE '%[^0-9+]%'");
                         });
 
                     b.HasData(

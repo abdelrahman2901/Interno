@@ -64,10 +64,10 @@ export default function WishListComponent() {
   }
   async function addItem(productID: string) {
     try {
+      const request = new AddCartItemListRequest();
+      request.productIDs?.push= [productID];
       const response = await Client.addCartItemList(
-        new AddCartItemListRequest({
-          productIDs: [productID],
-        }),
+        ,
       );
       if (response.isSuccess) {
         SetWishListItems(

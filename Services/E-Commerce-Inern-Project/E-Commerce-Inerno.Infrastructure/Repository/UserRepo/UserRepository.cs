@@ -114,6 +114,24 @@ namespace E_Commerce_Inerno.Infrastructure.Repository.UserRepo
                 return false;
             }
         }
+
+        public async Task<bool> IsPhoneAlreadyRegister(string PhoneNumber)
+        {
+            try
+            {
+                return await _context.ApplicationUser.AnyAsync(u => u.PhoneNumber == PhoneNumber && !u.IsDeleted);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("An error occurred while Checking if the Phone is Registered Exception : {message}", ex.Message);
+
+                if (ex.InnerException != null)
+                {
+                    _logger.LogError("An error occurred while Checking if the Phone is Registered Exception : {message}", ex.InnerException.Message);
+                }
+                return false;
+            }
+        }
         public async Task<bool> SaveChanges()
         {
             try

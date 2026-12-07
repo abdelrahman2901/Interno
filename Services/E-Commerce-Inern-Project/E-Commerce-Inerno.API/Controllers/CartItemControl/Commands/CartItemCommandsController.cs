@@ -1,4 +1,4 @@
-using E_Commerce_Inerno.Core.Features.CartItem.Commands.AddCartItemListCmd;
+using E_Commerce_Inerno.Core.Features.CartItem.Commands.AddCartItemCmd;
 using E_Commerce_Inerno.Core.Features.CartItem.Commands.DeleteCartItemCmd;
 using E_Commerce_Inerno.Core.Features.CartItem.Commands.UpdateCartItemCmd;
 using E_Commerce_Interno.Domain.Common;
@@ -23,7 +23,7 @@ namespace E_Commerce_Inerno.API.Controllers.CartItemControl.Commands
         }
 
         [HttpPost("[action]")]
-        public async Task<Result<bool>> AddCartItemList(AddCartItemListRequest request)
+        public async Task<Result<bool>> AddCartItem(AddCartItemRequest request)
         {
             var UserStrID = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(UserStrID))

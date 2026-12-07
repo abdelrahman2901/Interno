@@ -2,7 +2,6 @@ using AutoMapper;
 using E_Commerce_Inerno.Core.Features.Addresses.Commands.CreateAddressCmd;
 using E_Commerce_Inerno.Core.Features.Areas.Commands.CreateAreaCmd;
 using E_Commerce_Inerno.Core.Features.Areas.Commands.UpdateAreaCmd;
-using E_Commerce_Inerno.Core.Features.CartItem.Commands.AddCartItemListCmd;
 using E_Commerce_Inerno.Core.Features.Categories.Commands.CreateCategoryCommad;
 using E_Commerce_Inerno.Core.Features.Cities.Commands.CreateCityCmd;
 using E_Commerce_Inerno.Core.Features.Cities.Commands.UpdateCityCmd;
@@ -45,6 +44,7 @@ using E_Commerce_Interno.Domain.Enums;
 using E_Commerce_Interno.Domain.ViewEntites;
 using E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser;
 using E_Commerce_Inerno.Core.Features.Auth.Commands.UpdateUser;
+using E_Commerce_Inerno.Core.Features.CartItem.Commands.AddCartItemCmd;
 namespace E_Commerce_Inerno.Core.Mapper
 {
     public class MapperProfile : Profile
@@ -112,7 +112,7 @@ namespace E_Commerce_Inerno.Core.Mapper
 
             //CartItem
             CreateMap<CartItems, CartItemResponse>();
-            CreateMap<AddCartItemListRequest, CartItems>()
+            CreateMap<AddCartItemRequest, CartItems>()
                 .ForMember(dest => dest.CartItemID, opt => opt.MapFrom(src => Guid.NewGuid()))
                 .ForMember(dest => dest.AddedDate, opt => opt.MapFrom(src => DateTime.Now));
             CreateMap<CartItems, CartItemDetailsResponse>().ForMember(dest => dest.Product, opt => opt.MapFrom(src => src.Product))

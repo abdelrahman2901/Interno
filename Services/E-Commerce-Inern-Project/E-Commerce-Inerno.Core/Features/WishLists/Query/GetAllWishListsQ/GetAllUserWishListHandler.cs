@@ -19,7 +19,7 @@ namespace E_Commerce_Inerno.Core.Features.WishLists.Query.GetAllWishListsQ
 
         public async Task<Result<IEnumerable<WishListDetailsResponse>>> Handle(GetAllUserWishListQuery request, CancellationToken cancellationToken)
         {
-            var result = await _WishListRepo.GetAllUserWishList(request.UserID);
+            var result = await _WishListRepo.GetAllUserWishList(request.UserID, false);
             if (!result.Any())
             {
                 return Result<IEnumerable<WishListDetailsResponse>>.NotFound("WishList Wasnt Found For this User");
