@@ -1,9 +1,18 @@
 import { useState } from "react";
-import { InternoMicroserviceClient, UpdateUserCommand } from "../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
+import {
+  InternoMicroserviceClient,
+  UpdateUserCommand,
+} from "../../../../Core/API/Interno-Microservice-Client/Interno-Microservice-Client";
 import { API, config } from "../../../../Core/Shared/API-URL";
 import { useAuth } from "../../../../Core/Services/AuthServices/AuthProvider";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
+import {
+  normalizeEgyptianPhone,
+  validateProfileFields,
+  type AuthFieldErrors,
+} from "../../../../Core/Shared/authValidation";
 import "./ProfileSettings.css";
+
 export default function AccountProfileSettings() {
   const { user, refreshUser } = useAuth();
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
@@ -11,62 +20,72 @@ export default function AccountProfileSettings() {
     message: string;
     isSuccess: boolean;
   }>();
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
+  const [isPending, setIsPending] = useState(false);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    const userName = (form.get("userName") as string) ?? "";
+    const email = (form.get("email") as string) ?? "";
+    const phoneNumber = (form.get("phoneNumber") as string) ?? "";
 
-    console.log(form.get("userName"));
-    console.log(form.get("email"));
-    console.log(form.get("phoneNumber"));
+    const errors = validateProfileFields({ userName, email, phoneNumber });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setMessage(undefined);
+      return;
+    }
+
     const updateRequest = new UpdateUserCommand({
-      personName: form.get("userName") as string,
-      email: form.get("email") as string,
-      phoneNumber: form.get("phoneNumber") as string,
+      personName: userName.trim(),
+      email: email.trim(),
+      phoneNumber: normalizeEgyptianPhone(phoneNumber),
     });
 
-    const update = async () => {
-      try {
-        const response = await Client.updateUser(updateRequest);
-        if (response.isSuccess) {
-          refreshUser();
-          setMessage({ message: "Update Done Successfuly", isSuccess: true });
-        }
-        if (!response.isSuccess) {
-          setMessage({ message: "SomeThing Went Wrong", isSuccess: false });
-        }
-      } catch (err) {
-        console.error(getApiErrorMessage(err));
+    setIsPending(true);
+    try {
+      const response = await Client.updateUser(updateRequest);
+      if (response.isSuccess) {
+        refreshUser();
+        setMessage({ message: "Update Done Successfuly", isSuccess: true });
+        return;
       }
-    };
-
-    update();
+      setMessage({
+        message: getApiErrorMessage({
+          statusCode: response.statusCode,
+          errorMessage: response.errorMessage || "Something went wrong",
+        }),
+        isSuccess: false,
+      });
+    } catch (err) {
+      setMessage({ message: getApiErrorMessage(err), isSuccess: false });
+    } finally {
+      setIsPending(false);
+    }
   }
+
   return (
     <>
       <h2 className="section-title">Profile Settings</h2>
 
-      <form className="account-form" onSubmit={onSubmit}>
+      <form className="account-form" onSubmit={onSubmit} noValidate>
         <div className="form-row">
           <div className="form-group">
             <label>Full Name</label>
             <input
               type="text"
               name="userName"
-              required
               defaultValue={user?.personName}
             />
+            <span className="error">{fieldErrors.userName ?? ""}</span>
           </div>
         </div>
 
         <div className="form-group">
           <label>Email Address</label>
-          <input
-            type="email"
-            name="email"
-            required
-            defaultValue={user?.email}
-          />
+          <input type="email" name="email" defaultValue={user?.email} />
+          <span className="error">{fieldErrors.email ?? ""}</span>
         </div>
 
         <div className="form-group">
@@ -74,33 +93,21 @@ export default function AccountProfileSettings() {
           <input
             type="tel"
             name="phoneNumber"
-            placeholder="+1 (555) 000-0000"
+            placeholder="01012345678 or +201012345678"
             defaultValue={user?.phoneNumber}
           />
+          <small className="form-hint">
+            Egyptian mobile: 010 / 011 / 012 / 015
+          </small>
+          <span className="error">{fieldErrors.phoneNumber ?? ""}</span>
         </div>
-
-        {/* <div className="form-row">
-          <div className="form-group">
-            <label>Date of Birth</label>
-            <input type="date" id="birthdate" value="1990-01-01" />
-          </div>
-          <div className="form-group">
-            <label>Gender</label>
-            <select id="gender">
-              <option value="">Prefer not to say</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-        </div> */}
 
         <div className="form-actions">
           <button type="button" className="btn-secondary">
             Cancel
           </button>
-          <button type="submit" className="btn-primary">
-            Save Changes
+          <button type="submit" className="btn-primary" disabled={isPending}>
+            {isPending ? "Saving..." : "Save Changes"}
           </button>
         </div>
         <span

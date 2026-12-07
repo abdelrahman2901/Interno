@@ -64,11 +64,9 @@ export default function WishListComponent() {
   }
   async function addItem(productID: string) {
     try {
-      const response = await Client.addCartItemList(
-        new AddCartItemListRequest({
-          productIDs: [productID],
-        }),
-      );
+      const request = new AddCartItemListRequest();
+      request.productIDs?.push(productID);
+      const response = await Client.addCartItemList(request);
       if (response.isSuccess) {
         SetWishListItems(
           WishListItems.filter((r) => r.product?.productID !== productID),

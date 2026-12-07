@@ -19,7 +19,7 @@ import { useFilterStore } from "../../../Core/Global-State-Management/Zusstand/F
 import { useCartStore } from "../../../Core/Global-State-Management/Zusstand/CartStore/CartUpdateStore";
 import { FilterPageModel } from "../ProductPage-Components/Model/FilterPageModel";
 type ProductsSectionProps = {
-  /** Home shows 8 items + explore CTA; catalog shows pagination at 12. */
+  /** Home shows 6 items + explore CTA; catalog shows pagination at 12. */
   variant?: "home" | "catalog";
 };
 
@@ -37,7 +37,7 @@ export default function ProductsSection({
   const { triggerCartUpdate } = useCartStore();
   const [CartItems, setCartItems] = useState<CartDetailsResponse>();
   const { filter } = useFilterStore();
-  const PAGE_SIZE = isHome ? 8 : filter.PageSize || 12;
+  const PAGE_SIZE = isHome ? 6 : filter.PageSize || 12;
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);

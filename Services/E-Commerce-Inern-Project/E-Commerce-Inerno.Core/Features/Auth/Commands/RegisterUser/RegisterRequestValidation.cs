@@ -1,3 +1,4 @@
+using E_Commerce_Inerno.Core.Validation;
 using FluentValidation;
 
 namespace E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser
@@ -6,14 +7,26 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser
     {
         public RegisterRequestValidation()
         {
-            RuleFor(x => x.Email).NotEmpty().WithMessage("Email Is Required")
-                .EmailAddress().WithMessage("Use Valid Email Format");
-            RuleFor(x => x.Password).NotEmpty().MinimumLength(5);
-            RuleFor(x => x.ConfirmPassword).NotEmpty()
-                .Equal(x => x.Password).WithMessage("Passwords do not match.");
-            RuleFor(x => x.UserName).NotEmpty();
-            RuleFor(x => x.PhoneNumber).MinimumLength(11).WithMessage("Minimum Length for number is 11")
-                .Matches("[0-9]").WithMessage("Use Valid Phone Number Format , PhoneNumber Contain only digits");
+            RuleFor(x => x.UserName)
+                .NotEmpty().WithMessage("User name is required")
+                .MinimumLength(2).WithMessage("User name must be at least 2 characters");
+
+            RuleFor(x => x.Email)
+                .NotEmpty().WithMessage("Email is required")
+                .EmailAddress().WithMessage("Use a valid email format");
+
+            RuleFor(x => x.PhoneNumber)
+                .NotEmpty().WithMessage("Phone number is required")
+                .Must(EgyptianPhone.IsValid)
+                .WithMessage(EgyptianPhone.ErrorMessage);
+
+            RuleFor(x => x.Password)
+                .NotEmpty().WithMessage("Password is required")
+                .MinimumLength(5).WithMessage("Password must be at least 5 characters");
+
+            RuleFor(x => x.ConfirmPassword)
+                .NotEmpty().WithMessage("Confirm password is required")
+                .Equal(x => x.Password).WithMessage("Passwords do not match");
         }
     }
 }

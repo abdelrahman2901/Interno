@@ -17,6 +17,7 @@ using System.Text.Json;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
 using E_Commerce_Inerno.Core.Security;
+using E_Commerce_Inerno.Core.Validation;
 
 namespace E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser
 {
@@ -54,9 +55,17 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.RegisterUser
             }
             try
             {
+                request.Email = request.Email?.Trim() ?? string.Empty;
+                request.PhoneNumber = EgyptianPhone.Normalize(request.PhoneNumber);
+
                 if (await _UserRepo.IsEmailAlreadyRegister(request.Email))
                 {
                     return Result<AuthTokenResponse>.BadRequest("Email Already Registered");
+                }
+
+                if (await _UserRepo.IsPhoneAlreadyRegister(request.PhoneNumber))
+                {
+                    return Result<AuthTokenResponse>.BadRequest("Phone number already registered");
                 }
 
                 ApplicationUser user = _Mapper.Map<ApplicationUser>(request);

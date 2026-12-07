@@ -1,7 +1,6 @@
 using E_Commerce_Interno.Domain.Entity;
 using E_Commerce_Interno.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace E_Commerce_Inerno.Infrastructure.ApplicationDbContext
 {
@@ -33,6 +32,8 @@ namespace E_Commerce_Inerno.Infrastructure.ApplicationDbContext
         {
             base.OnModelCreating(builder);
 
+
+            #region OLD
             builder.Entity<OrderCoupons>()
         .Property(x => x.Discount)
         .HasPrecision(18, 2);
@@ -48,8 +49,6 @@ namespace E_Commerce_Inerno.Infrastructure.ApplicationDbContext
             builder.Entity<Product>()
                 .Property(x => x.SalePrice)
                 .HasPrecision(18, 2);
-
-            #region OLD
             builder.Entity<Product>()
                 .HasIndex(r => new { r.CategoryID, r.CreatedAt })
                 .IsDescending(false, true);
@@ -100,15 +99,23 @@ namespace E_Commerce_Inerno.Infrastructure.ApplicationDbContext
             });
             builder.Entity<ApplicationUser>().HasIndex(r => r.Email).IsUnique();
             builder.Entity<ApplicationUser>().HasIndex(r => r.PhoneNumber).IsUnique();
+            builder.Entity<ApplicationUser>().Property(r => r.PhoneNumber).HasMaxLength(13);
 
             builder.Entity<ApplicationUserRoles>().HasKey(r => new { r.UserID, r.RoleID });
             builder.Entity<ApplicationUser>().Property(r => r.Gender).HasConversion<string>();
             builder.Entity<ApplicationUser>()
     .ToTable(table =>
+    {
         table.HasCheckConstraint(
             "CK_ApplicationUser_Gender",
             $"[Gender] IN ('{GenderEnum.Male.ToString()}', '{GenderEnum.Female.ToString()}')"
-        ));
+        );
+        // Canonical Egyptian mobile: +201[0125]########
+        table.HasCheckConstraint(
+            "CK_ApplicationUser_PhoneNumber",
+            "LEN([PhoneNumber]) = 13 AND LEFT([PhoneNumber], 3) = '+20' AND SUBSTRING([PhoneNumber], 4, 1) = '1' AND SUBSTRING([PhoneNumber], 5, 1) IN ('0', '1', '2', '5') AND [PhoneNumber] NOT LIKE '%[^0-9+]%'"
+        );
+    });
 
             builder.Entity<ApplicationUserRoles>()
                 .HasOne(r => r.User)

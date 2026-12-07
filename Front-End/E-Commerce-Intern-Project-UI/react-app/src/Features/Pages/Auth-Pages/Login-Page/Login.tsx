@@ -8,41 +8,42 @@ import {
 import { API, config } from "../../../../Core/Shared/API-URL";
 import { getApiErrorMessage } from "../../../../Core/Shared/getApiErrorMessage";
 import { useAuth } from "../../../../Core/Services/AuthServices/AuthProvider";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import {
+  normalizeEgyptianPhone,
+  validateLoginFields,
+  type AuthFieldErrors,
+} from "../../../../Core/Shared/authValidation";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
+  const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
   const [isPending, setIsPending] = useState(false);
   const [apiError, setApiError] = useState("");
   const navigator = useNavigate();
   const { refreshUser } = useAuth();
   const Client = new InternoMicroserviceClient(config.gatewayUrl, API);
 
-  const emailError =
-    submitted && !EMAIL_PATTERN.test(email.trim())
-      ? "Use a valid email format"
-      : "";
-  const passwordError =
-    submitted && !password.trim() ? "Password Cant Be Empty" : "";
-
-  function isValid() {
-    return EMAIL_PATTERN.test(email.trim()) && password.trim().length > 0;
-  }
-
   async function onLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitted(true);
     setApiError("");
-    if (!isValid()) return;
+
+    const errors = validateLoginFields(login, password);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    const trimmed = login.trim();
+    const emailOrPhone = trimmed.includes("@")
+      ? trimmed
+      : normalizeEgyptianPhone(trimmed);
 
     setIsPending(true);
     try {
       const response = await Client.loginUser(
         new LoginUserCommand({
-          email: email.trim(),
+          email: emailOrPhone,
           password,
         }),
       );
@@ -92,15 +93,18 @@ export default function LoginPage() {
 
             <form className="auth-form" onSubmit={onLogin} noValidate>
               <div className="form-group">
-                <label>Email Address</label>
+                <label>Email or Phone Number</label>
                 <input
-                  type="email"
+                  type="text"
                   name="Email"
-                  value={email}
-                  onChange={(e) => setEmail(e.currentTarget.value)}
-                  placeholder="you@example.com"
+                  value={login}
+                  onChange={(e) => setLogin(e.currentTarget.value)}
+                  placeholder="you@example.com or 01012345678"
+                  autoComplete="username"
                 />
-                <span className="error">{emailError}</span>
+                <span className="error">
+                  {submitted ? fieldErrors.login ?? "" : ""}
+                </span>
               </div>
 
               <div className="form-group">
@@ -111,8 +115,11 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.currentTarget.value)}
                   placeholder="Enter your password"
+                  autoComplete="current-password"
                 />
-                <span className="error">{passwordError}</span>
+                <span className="error">
+                  {submitted ? fieldErrors.password ?? "" : ""}
+                </span>
               </div>
 
               <div className="form-options">

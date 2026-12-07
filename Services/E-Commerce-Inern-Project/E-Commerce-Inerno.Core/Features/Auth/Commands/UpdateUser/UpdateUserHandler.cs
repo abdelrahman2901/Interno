@@ -12,6 +12,7 @@ using Polly;
 using System.Text.Json;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO.Enum;
 using E_Commerce_Inerno.Core.Communication.DTOs.AuditDTO;
+using E_Commerce_Inerno.Core.Validation;
 
 namespace E_Commerce_Inerno.Core.Features.Auth.Commands.UpdateUser
 {
@@ -39,6 +40,22 @@ namespace E_Commerce_Inerno.Core.Features.Auth.Commands.UpdateUser
             if (user == null)
             {
                 return Result<AuthUserDetailsDTO>.NotFound("User not found");
+            }
+
+            request.Email = request.Email?.Trim() ?? string.Empty;
+            request.PersonName = request.PersonName?.Trim() ?? string.Empty;
+            request.PhoneNumber = EgyptianPhone.Normalize(request.PhoneNumber);
+
+            if (!string.Equals(user.PhoneNumber, request.PhoneNumber, StringComparison.Ordinal)
+                && await _UserRepo.IsPhoneAlreadyRegister(request.PhoneNumber))
+            {
+                return Result<AuthUserDetailsDTO>.BadRequest("Phone number already registered");
+            }
+
+            if (!string.Equals(user.Email, request.Email, StringComparison.OrdinalIgnoreCase)
+                && await _UserRepo.IsEmailAlreadyRegister(request.Email))
+            {
+                return Result<AuthUserDetailsDTO>.BadRequest("Email Already Registered");
             }
 
             var auditSnapshot = AuditMetadataBuilder.Capture(user);

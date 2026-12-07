@@ -14,6 +14,7 @@ namespace E_Commerce_Inerno.Core.RepositoryContracts.IUserRepo
         Task<ApplicationUser?> GetApplicationUserByEmail(string email, bool AsTracking);
         //Task<Guid> GetAdminID();
         Task<bool> IsEmailAlreadyRegister(string Email);
+        Task<bool> IsPhoneAlreadyRegister(string PhoneNumber);
         Task<bool> SaveChanges();
     }
 }
