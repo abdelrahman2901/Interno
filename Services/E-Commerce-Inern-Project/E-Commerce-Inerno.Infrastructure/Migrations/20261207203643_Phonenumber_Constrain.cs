@@ -5,7 +5,7 @@
 namespace E_Commerce_Inerno.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class Restore_Egyptian_PhoneNumber_Constraint : Migration
+    public partial class Phonenumber_Constrain : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,9 +15,17 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                 table: "ApplicationUser",
                 type: "nvarchar(13)",
                 maxLength: 13,
-                nullable: false,
+                nullable: true,
                 oldClrType: typeof(string),
-                oldType: "nvarchar(450)");
+                oldType: "nvarchar(max)",
+                oldNullable: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ApplicationUser_PhoneNumber",
+                table: "ApplicationUser",
+                column: "PhoneNumber",
+                unique: true,
+                filter: "[PhoneNumber] IS NOT NULL");
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_ApplicationUser_PhoneNumber",
@@ -28,6 +36,10 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropIndex(
+                name: "IX_ApplicationUser_PhoneNumber",
+                table: "ApplicationUser");
+
             migrationBuilder.DropCheckConstraint(
                 name: "CK_ApplicationUser_PhoneNumber",
                 table: "ApplicationUser");
@@ -35,11 +47,12 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
             migrationBuilder.AlterColumn<string>(
                 name: "PhoneNumber",
                 table: "ApplicationUser",
-                type: "nvarchar(450)",
-                nullable: false,
+                type: "nvarchar(max)",
+                nullable: true,
                 oldClrType: typeof(string),
                 oldType: "nvarchar(13)",
-                oldMaxLength: 13);
+                oldMaxLength: 13,
+                oldNullable: true);
         }
     }
 }

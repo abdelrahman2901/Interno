@@ -1,7 +1,6 @@
 using E_Commerce_Interno.Domain.Entity;
 using E_Commerce_Interno.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace E_Commerce_Inerno.Infrastructure.ApplicationDbContext
 {
@@ -33,6 +32,8 @@ namespace E_Commerce_Inerno.Infrastructure.ApplicationDbContext
         {
             base.OnModelCreating(builder);
 
+
+            #region OLD
             builder.Entity<OrderCoupons>()
         .Property(x => x.Discount)
         .HasPrecision(18, 2);
@@ -48,8 +49,6 @@ namespace E_Commerce_Inerno.Infrastructure.ApplicationDbContext
             builder.Entity<Product>()
                 .Property(x => x.SalePrice)
                 .HasPrecision(18, 2);
-
-            #region OLD
             builder.Entity<Product>()
                 .HasIndex(r => new { r.CategoryID, r.CreatedAt })
                 .IsDescending(false, true);

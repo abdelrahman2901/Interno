@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace E_Commerce_Inerno.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDBContext))]
-    [Migration("20261206143901_Restore_Egyptian_PhoneNumber_Constraint")]
-    partial class Restore_Egyptian_PhoneNumber_Constraint
+    [Migration("20261207203342_temp_phonenumber_nullable")]
+    partial class temp_phonenumber_nullable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -155,9 +155,7 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("nvarchar(13)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RefreshToken")
                         .HasColumnType("nvarchar(max)");
@@ -170,14 +168,9 @@ namespace E_Commerce_Inerno.Infrastructure.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("PhoneNumber")
-                        .IsUnique();
-
                     b.ToTable("ApplicationUser", t =>
                         {
                             t.HasCheckConstraint("CK_ApplicationUser_Gender", "[Gender] IN ('Male', 'Female')");
-
-                            t.HasCheckConstraint("CK_ApplicationUser_PhoneNumber", "LEN([PhoneNumber]) = 13 AND LEFT([PhoneNumber], 3) = '+20' AND SUBSTRING([PhoneNumber], 4, 1) = '1' AND SUBSTRING([PhoneNumber], 5, 1) IN ('0', '1', '2', '5') AND [PhoneNumber] NOT LIKE '%[^0-9+]%'");
                         });
 
                     b.HasData(
